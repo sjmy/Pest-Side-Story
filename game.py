@@ -1,0 +1,379 @@
+"""
+Sam Mynott
+A00542458
+
+A simple game where a character starts in the top left room of a 2D game board and tries to reach the bottom right
+room before their HP hits 0. When entering a new room, the character has a 25% chance of playing a number guessing game
+with a cat. If the character loses the guessing game, they lose 1 HP.
+"""
+
+import random
+
+
+def make_board(rows: int, columns: int) -> dict:
+    """
+    Create a 2D game board that is rows X columns where each coordinate contains a room description.
+
+    :param rows: a positive, non-zero integer
+    :param columns: a positive, non-zero integer
+    :precondition: rows and columns must be positive and non-zero integers
+    :postcondition: pair each coordinate with a random room description from room_descriptions
+    :raises ValueError: if rows is not a positive, non-zero integer
+    :raises ValueError: if columns is not a positive, non-zero integer
+    :return: a dictionary where each key is a tuple with the coordinate and each value is the room description as a
+             string
+
+    >>> gameboard = make_board(2, 2)
+    >>> type(gameboard[(0, 0)])
+    <class 'str'>
+    >>> len(gameboard)
+    4
+    """
+    board = {}
+    room_descriptions = [
+        "You're in a small underground parking garage.",
+        "This room is full of well-cared for houseplants.",
+        "You're in a lush forested room. The air smells delicious.",
+        "A cool breeze wafts through an open window on your right.",
+        "You find yourself in a convenience store.",
+        "You're in an empty classroom.",
+        "You're standing in a very quiet library. The room is tiny, but the ceiling is at least a few stories high.",
+        "You're in a display bedroom at a furniture store. The bed looks really comfortable.",
+        "A shag-carpeted conversation pit occupies the centre of this dimly lit living room.",
+        "You're inside a humid greenhouse full of exotic tropical plants."]
+
+    if type(rows) is not int or rows <= 0:
+        raise ValueError("Rows must be a positive, non-zero integer.")
+
+    if type(columns) is not int or columns <= 0:
+        raise ValueError("Columns must be a positive, non-zero integer.")
+
+    for row in range(rows):
+        for col in range(columns):
+            board[(row, col)] = random.choice(room_descriptions)
+
+    return board
+
+
+def make_character() -> dict:
+    """
+    Create a new character with starting location coordinates and HP.
+
+    :postcondition: create a new character with starting location coordinates and HP
+    :return: a dictionary with keys 'X-coordinate' and 'Y-coordinate' each set to 0, and a key 'Current HP' set to 5.
+
+    >>> player = make_character()
+    >>> player["X-coordinate"]
+    0
+    >>> player["Y-coordinate"]
+    0
+    >>> player["Current HP"]
+    5
+    """
+    return {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 5}
+
+
+def describe_current_location(board: dict, character: dict):
+    """
+    Use the character's X and Y coordinates to retrieve and print the description about that location on the board.
+
+    :param board: a dictionary where each key is a tuple with two integer coordinates and each value is the room
+                  description as a string
+    :param character: a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when combined into a
+                      tuple represent a location that exists in board
+    :precondition: board must be a dictionary where each key is a tuple with two integer coordinates and each value is
+                   the room description as a string
+    :precondition: character must be a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when
+                   combined into a tuple represent a location that exists in board
+    :postcondition: the room description associated with the character's location will be printed
+
+    >>> gameboard = {(0, 0): "An empty room.", (0, 1): "A different empty room."}
+    >>> player = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 5}
+    >>> describe_current_location(gameboard, player)
+    An empty room.
+
+    >>> player = {"X-coordinate": 0, "Y-coordinate": 1, "Current HP": 5}
+    >>> describe_current_location(gameboard, player)
+    A different empty room.
+    """
+    try:
+        description = board[(character["X-coordinate"], character["Y-coordinate"])]
+    except KeyError:
+        print("That coordinate does not exist on the board.")
+    else:
+        print(description)
+
+
+def get_user_choice() -> str:
+    """
+    Print a numbered list of cardinal directions and ask the user to enter the direction they wish to travel.
+
+    :postcondition: continually ask the user for a valid integer that exists as a key in directions until one is found
+    :return: the cardinal direction that correlates to user_choice in directions, as a string in title case
+    """
+    directions = {1: "North", 2: "South", 3: "East", 4: "West"}
+    error_message = "Please enter an integer from 1 to 4."
+    prompt = "\nEnter a menu number: "
+
+    print("\nWhere would you like to go?\n"
+          f"\t1. {directions[1]}\n"
+          f"\t2. {directions[2]}\n"
+          f"\t3. {directions[3]}\n"
+          f"\t4. {directions[4]}")
+
+    while True:
+        user_choice = get_input_and_convert(error_message, prompt)
+        print()
+
+        if user_choice not in directions.keys():
+            print("That is not a valid menu option. Please enter an integer from 1 to 4.")
+        else:
+            return directions[user_choice]
+
+
+def get_input_and_convert(error_message: str, prompt: str = "Enter input: ") -> int:
+    """
+    Get user input and convert to an integer.
+
+    :param error_message: a string containing a relevant error message for the required input
+    :param prompt: a string containing a relevant prompt for the required input, defaults to 'Enter input: '
+    :precondition: error_message must be a string
+    :postcondition: print the prompt, get the user's input, convert the input to an integer
+    :return: user input, as an integer
+    """
+    while True:
+        try:
+            user_input = int(input(prompt))
+        except ValueError:
+            print(f"\n{error_message}")
+        else:
+            return user_input
+
+
+def validate_move(board: dict, character: dict, direction: str) -> bool:
+    """
+    Determine where the player is on the board and whether they can travel in their desired direction without going off
+    the board.
+
+    :param board: a dictionary where each key is a tuple with two integer coordinates and each value is the room
+                  description as a string
+    :param character: a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when combined into a
+                      tuple represent a location that exists in board
+    :param direction: a string containing a cardinal direction in title case
+    :precondition: board must be a dictionary where each key is a tuple with two integer coordinates and each value is
+                   the room description as a string
+    :precondition: character must be a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when
+                   combined into a tuple represent a location that exists in board
+    :precondition: direction must be a string containing a cardinal direction in title case
+    :postcondition: determine whether the character can move in the requested direction on the board
+    :return: whether the character can move in the requested direction on the board, as a boolean
+
+    >>> gameboard = {(0, 0): "Room A", (0, 1): "Room B", (1, 0): "Room C", (1, 1): "Room D"}
+    >>> player = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 5}
+    >>> move = "South"
+    >>> validate_move(gameboard, player, move)
+    True
+
+    >>> move = "North"
+    >>> validate_move(gameboard, player, move)
+    False
+    """
+    x_coordinate = character["X-coordinate"]
+    y_coordinate = character["Y-coordinate"]
+
+    if direction == "North":
+        user_location = (x_coordinate - 1, y_coordinate)
+    elif direction == "South":
+        user_location = (x_coordinate + 1, y_coordinate)
+    elif direction == "East":
+        user_location = (x_coordinate, y_coordinate + 1)
+    elif direction == "West":
+        user_location = (x_coordinate, y_coordinate - 1)
+    else:
+        return False
+
+    if user_location in board.keys():
+        return True
+    return False
+
+
+def move_character(character: dict, direction: str):
+    """
+    Update the character's X or Y coordinate based on the direction.
+
+    :param character: a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when combined into a
+                      tuple represent a location that exists in board
+    :param direction: a string containing a cardinal direction in title case
+    :precondition: character must be a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when
+                   combined into a tuple represent a location that exists in board
+    :precondition: direction must be a string containing a cardinal direction in title case
+    :postcondition: update the character's 'X-coordinate' or 'Y-coordinate' key based on the direction
+    :raises ValueError: if direction is not 'North', 'South', 'East', or 'West'
+
+    >>> player = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 5}
+    >>> move = "South"
+    >>> move_character(player, move)
+    >>> player
+    {'X-coordinate': 1, 'Y-coordinate': 0, 'Current HP': 5}
+
+    >>> move = "East"
+    >>> move_character(player, move)
+    >>> player
+    {'X-coordinate': 1, 'Y-coordinate': 1, 'Current HP': 5}
+    """
+    if direction == "North":
+        character["X-coordinate"] -= 1
+    elif direction == "South":
+        character["X-coordinate"] += 1
+    elif direction == "East":
+        character["Y-coordinate"] += 1
+    elif direction == "West":
+        character["Y-coordinate"] -= 1
+    else:
+        raise ValueError("The direction parameter must be 'North', 'South', 'East', or 'West'.")
+
+
+def check_if_goal_attained(rows: int, columns: int, character: dict) -> bool:
+    """
+    Check if the character has reached the bottom right of the board.
+
+    :param rows: a positive, non-zero integer
+    :param columns: a positive, non-zero integer
+    :param character: a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when combined into a
+                      tuple represent a location that exists in board
+    :precondition: rows and columns must be positive and non-zero integers
+    :precondition: character must be a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when
+                   combined into a tuple represent a location that exists in board
+    :postcondition: check whether the character has reached the bottom right corner of the board
+    :return: whether the character has reached the bottom right corner of the board, as a boolean
+
+    >>> board_rows = 5
+    >>> board_columns = 5
+    >>> player = {"X-coordinate": 3, "Y-coordinate": 4, "Current HP": 5}
+    >>> check_if_goal_attained(board_rows, board_columns, player)
+    False
+
+    >>> player = {"X-coordinate": 4, "Y-coordinate": 4, "Current HP": 5}
+    >>> check_if_goal_attained(board_rows, board_columns, player)
+    True
+    """
+    return (character["X-coordinate"], character["Y-coordinate"]) == (rows - 1, columns - 1)
+
+
+def check_for_foes() -> bool:
+    """
+    Check if a foe is encountered.
+
+    There is a 25% chance of encountering a foe.
+
+    :postcondition: ensure that a foe is encountered 25% of the time
+    :return: whether a foe has been encountered, as a boolean
+    """
+    return random.randint(1, 4) == 1
+
+
+def guessing_game(character: dict):
+    """
+    Ask the user to guess an integer between 1 and 5 inclusive.
+
+    If the user guesses incorrectly, the character loses 1 HP.
+
+    :param character: a dictionary with key 'Current HP' set to an integer
+    :precondition: character must be a dictionary with key 'Current HP' set to an integer
+    :postcondition: if the user guesses incorrectly, the character key 'Current HP' value is decreased by 1
+    """
+    lower = 1
+    upper = 5
+    secret_number = random.randint(lower, upper)
+    error_message = "Please enter an integer."
+    prompt = (f"\"I'm thinking of a number between {lower} and {upper} inclusive,\" the cat says. "
+              f"\"Can you guess what it is?\" ")
+
+    print("A dark grey cat sits at your feet and looks at you.")
+    while True:
+        guess = get_input_and_convert(error_message, prompt)
+
+        if guess == secret_number:
+            print("\n\"Correct!\" The cat loses interest and walks away.")
+            break
+
+        if guess < lower or guess > upper:
+            print(f"\nPlease enter an integer between {lower} and {upper} inclusive.")
+        else:
+            character["Current HP"] -= 1
+            print(f"\n\"The number was {secret_number}; how embarrassing for you.\"\n"
+                  f"The cat darts behind you and scampers up the wall to a small platform above the door.\n"
+                  f"It sits and looks down on you.\n"
+                  f"\n-1 HP\nYou now have {character["Current HP"]} HP.")
+            break
+
+
+def is_alive(character: dict) -> bool:
+    """
+    Check if character is still alive (HP is greater than 0).
+
+    :param character: a dictionary with key 'Current HP' set to an integer
+    :precondition: character must be a dictionary with key 'Current HP' set to an integer
+    :postcondition: determine whether the character key 'Current HP' is greater than 0
+    :return: whether the character key 'Current HP' is greater than 0, as a boolean
+
+    >>> player = {"X-coordinate": 3, "Y-coordinate": 4, "Current HP": 1}
+    >>> is_alive(player)
+    True
+
+    >>> player['Current HP'] -= 1
+    >>> is_alive(player)
+    False
+    """
+    return character['Current HP'] > 0
+
+
+def game():
+    """
+    Create game components and start game loop.
+
+    :postcondition: game loops until character is out of HP or character reaches bottom right square of the board
+    """
+    rows = 10
+    columns = 10
+    board = make_board(rows, columns)
+    character = make_character()
+    achieved_goal = False
+
+    print("You open your eyes. ", end="")
+    describe_current_location(board, character)
+    print(f"\nOn the wall to your left, there is a {rows}x{columns} grid. Someone has marked the top left\n"
+          f"square with a red 'X' and scribbled 'YOU ARE HERE' next to it. The bottom right square is\n"
+          f"hastily circled with the same red marker. Next to it, another message: 'GO HERE TO ESCAPE'")
+
+    while is_alive(character) and not achieved_goal:
+        direction = get_user_choice()
+        valid_move = validate_move(board, character, direction)
+
+        if valid_move:
+            move_character(character, direction)
+            describe_current_location(board, character)
+            there_is_a_challenger = check_for_foes()
+            achieved_goal = check_if_goal_attained(rows, columns, character)
+
+            if there_is_a_challenger and not achieved_goal:
+                guessing_game(character)
+        else:
+            print("You cannot go that way. Try again.")
+
+    if achieved_goal:
+        print("There's an exit sign above a door on the north wall. You walk towards it and cautiously open it.\n"
+              "\nCongratulations! You escaped!")
+    else:
+        print("\nGame over! You ran out of HP.")
+
+
+def main():
+    """
+    Drive the program.
+    """
+    game()
+
+
+if __name__ == "__main__":
+    main()
