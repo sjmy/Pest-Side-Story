@@ -353,16 +353,23 @@ def game():
         if valid_move:
             move_character(character, direction)
             describe_current_location(board, character)
-            there_is_a_challenger = check_for_foes()
             achieved_goal = check_if_goal_attained(rows, columns, character)
 
-            if there_is_a_challenger and not achieved_goal:
+            if achieved_goal:
+                break
+
+            there_is_a_challenger = check_for_foes()
+
+            if there_is_a_challenger:
                 guessing_game(character)
+
+                if character_has_leveled(character):
+                    level_up_character(character)
         else:
             print("You cannot go that way. Try again.")
 
     if achieved_goal:
-        print("There's an exit sign above a door on the north wall. You walk towards it and cautiously open it.\n"
+        print("There's an exit sign above a door on the south wall. You walk towards it and cautiously open it.\n"
               "\nCongratulations! You escaped!")
     else:
         print("\nGame over! You ran out of HP.")
