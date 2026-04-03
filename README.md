@@ -17,3 +17,17 @@ A00542458
 ## YOUR GITHUB NAME:
 
 sjmy
+
+## REQUIRED ELEMENTS:
+
+| Required Element                   | File, Line Number |
+|------------------------------------|-------------------|
+| Immutable data structure           |                   |
+| Mutable data structure             |                   |
+| Exceptions, exception handling     |                   |
+| List/dictionary comprehension      |                   |
+| Selection using if-statement       |                   |
+| Repetition using for or while loop |                   |
+| Membership operator                |                   |
+| Range function                     |                   |
+| Function annotations               |                   |
