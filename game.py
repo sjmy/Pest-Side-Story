@@ -57,20 +57,26 @@ def make_board(rows: int, columns: int) -> dict:
 
 def make_character() -> dict:
     """
-    Create a new character with starting location coordinates and HP.
+    Create a new character with starting location coordinates, level, health, experience, items, and beneficial insects.
 
-    :postcondition: create a new character with starting location coordinates and HP
-    :return: a dictionary with keys 'X-coordinate' and 'Y-coordinate' each set to 0, and a key 'Current HP' set to 5.
+    :postcondition: create a new character with starting location coordinates, level, health, experience, items, and
+                    beneficial insects
+    :return: a dictionary with keys 'X-coordinate' and 'Y-coordinate' each set to 0, a key 'Health' set to 0, a key
+             'Experience' set to 0, a key 'Items' set to an empty dictionary, and a key 'Beneficial Insects' set to an
+             empty dictionary.
 
     >>> player = make_character()
-    >>> player["X-coordinate"]
-    0
-    >>> player["Y-coordinate"]
-    0
-    >>> player["Current HP"]
-    5
+    >>> player["X-coordinate"], player["Y-coordinate"]
+    (0, 0)
+
+    >>> player["Level"], player["Health"], player["Experience"]
+    (1, 10, 0)
+
+    >>> type(player["Items"]), type(player["Beneficial Insects"])
+    (<class 'dict'>, <class 'dict'>)
     """
-    return {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 5}
+    return {"X-coordinate": 0, "Y-coordinate": 0, "Level": 1, "Health": 10, "Experience": 0, "Items": {},
+            "Beneficial Insects": {}}
 
 
 def describe_current_location(board: dict, character: dict):
@@ -104,7 +110,7 @@ def describe_current_location(board: dict, character: dict):
         print(description)
 
 
-def get_user_choice() -> str:
+def get_direction() -> str:
     """
     Print a numbered list of cardinal directions and ask the user to enter the direction they wish to travel.
 
@@ -115,11 +121,9 @@ def get_user_choice() -> str:
     error_message = "Please enter an integer from 1 to 4."
     prompt = "\nEnter a menu number: "
 
-    print("\nWhere would you like to go?\n"
-          f"\t1. {directions[1]}\n"
-          f"\t2. {directions[2]}\n"
-          f"\t3. {directions[3]}\n"
-          f"\t4. {directions[4]}")
+    print("\nWhere would you like to go?\n")
+    for menu_number, direction in directions.items():
+        print(f"\t{menu_number}. {direction}")
 
     while True:
         user_choice = get_input_and_convert(error_message, prompt)
@@ -340,14 +344,14 @@ def game():
     character = make_character()
     achieved_goal = False
 
-    print("You open your eyes. ", end="")
+    print("\x1b[31mYou open your eyes. \x1b[0m", end="")
     describe_current_location(board, character)
     print(f"\nOn the wall to your left, there is a {rows}x{columns} grid. Someone has marked the top left\n"
           f"square with a red 'X' and scribbled 'YOU ARE HERE' next to it. The bottom right square is\n"
           f"hastily circled with the same red marker. Next to it, another message: 'GO HERE TO ESCAPE'")
 
     while is_alive(character) and not achieved_goal:
-        direction = get_user_choice()
+        direction = get_direction()
         valid_move = validate_move(board, character, direction)
 
         if valid_move:
@@ -363,8 +367,8 @@ def game():
             if there_is_a_challenger:
                 guessing_game(character)
 
-                if character_has_leveled(character):
-                    level_up_character(character)
+                # if character_has_leveled(character):
+                #     level_up_character(character)
         else:
             print("You cannot go that way. Try again.")
 
