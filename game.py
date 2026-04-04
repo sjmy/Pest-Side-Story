@@ -17,11 +17,12 @@ def make_board(rows: int, columns: int) -> dict:
     :param rows: a positive, non-zero integer
     :param columns: a positive, non-zero integer
     :precondition: rows and columns must be positive and non-zero integers
-    :postcondition: pair each coordinate with a random room description from room_descriptions
+    :postcondition: pair each coordinate with a random room description from room_descriptions, add row and column info
+                    to the board
     :raises ValueError: if rows is not a positive, non-zero integer
     :raises ValueError: if columns is not a positive, non-zero integer
-    :return: a dictionary where each key is a tuple with the coordinate and each value is the room description as a
-             string
+    :return: a dictionary with a key 'Row' set to rows, a key 'Column' set to columns, and all other keys are tuples
+             with the board coordinate and the corresponding value is the room description as a string
 
     >>> gameboard = make_board(2, 2)
     >>> type(gameboard[(0, 0)])
@@ -48,6 +49,9 @@ def make_board(rows: int, columns: int) -> dict:
     if type(columns) is not int or columns <= 0:
         raise ValueError("Columns must be a positive, non-zero integer.")
 
+    board["Rows"] = rows
+    board["Columns"] = columns
+
     for row in range(rows):
         for col in range(columns):
             board[(row, col)] = random.choice(room_descriptions)
@@ -55,28 +59,70 @@ def make_board(rows: int, columns: int) -> dict:
     return board
 
 
-def make_character() -> dict:
+def make_character(name: str) -> dict:
     """
-    Create a new character with starting location coordinates, level, health, experience, items, and beneficial insects.
+    Create a new character with a name, starting location coordinates, level, health, experience, items, and beneficial
+    insects.
 
-    :postcondition: create a new character with starting location coordinates, level, health, experience, items, and
-                    beneficial insects
-    :return: a dictionary with keys 'X-coordinate' and 'Y-coordinate' each set to 0, a key 'Health' set to 0, a key
-             'Experience' set to 0, a key 'Items' set to an empty dictionary, and a key 'Beneficial Insects' set to an
-             empty dictionary.
+    :param name: a string
+    :precondition: name must be a string
+    :postcondition: create a new character with a name starting location coordinates, level, health, experience, items,
+                    and beneficial insects
+    :return: a dictionary with a key 'Name' set to the name parameter, keys 'X-coordinate' and 'Y-coordinate' each set
+             to 0, a key 'Health' set to 0, a key 'Experience' set to 0, a key 'Items' set to an empty dictionary, and a
+             key 'Beneficial Insects' set to an empty dictionary.
 
-    >>> player = make_character()
+    >>> player = make_character("Monty")
     >>> player["X-coordinate"], player["Y-coordinate"]
     (0, 0)
 
     >>> player["Level"], player["Health"], player["Experience"]
     (1, 10, 0)
 
-    >>> type(player["Items"]), type(player["Beneficial Insects"])
-    (<class 'dict'>, <class 'dict'>)
+    >>> player["Name"], type(player["Items"]), type(player["Beneficial Insects"])
+    ('Monty', <class 'dict'>, <class 'dict'>)
     """
-    return {"X-coordinate": 0, "Y-coordinate": 0, "Level": 1, "Health": 10, "Experience": 0, "Items": {},
+    return {"Name": name, "X-coordinate": 0, "Y-coordinate": 0, "Level": 1, "Health": 10, "Experience": 0, "Items": {},
             "Beneficial Insects": {}}
+
+
+def print_board(board: dict, character: dict):
+    """
+    Print the board to the screen.
+
+    :param board:
+    :param character:
+    :return:
+    """
+    character_position = character["X-coordinate"], character["Y-coordinate"]
+    rows = board["Rows"]
+    columns = board["Columns"]
+
+    print(" ", end="")
+    for square in range(columns):
+        print("_", end="")
+    print()
+
+    for key in board.keys():
+        if key == "Rows" or key == "Columns":
+            continue
+
+        row, col = key[0], key[1]
+
+        if col == 0:
+            print("|", end="")
+
+        if (row, col) == character_position:
+            print(character["Name"][0], end="")
+            continue
+
+        if row == rows - 1:
+            print("_", end="")
+        else:
+            print(" ", end="")
+
+        if col == columns - 1:
+            print("|")
 
 
 def describe_current_location(board: dict, character: dict):
@@ -304,11 +350,11 @@ def guessing_game(character: dict):
         if guess < lower or guess > upper:
             print(f"\nPlease enter an integer between {lower} and {upper} inclusive.")
         else:
-            character["Current HP"] -= 1
+            character["Health"] -= 1
             print(f"\n\"The number was {secret_number}; how embarrassing for you.\"\n"
                   f"The cat darts behind you and scampers up the wall to a small platform above the door.\n"
                   f"It sits and looks down on you.\n"
-                  f"\n-1 HP\nYou now have {character["Current HP"]} HP.")
+                  f"\n-1 HP\nYou now have {character["Health"]} HP.")
             break
 
 
@@ -329,7 +375,7 @@ def is_alive(character: dict) -> bool:
     >>> is_alive(player)
     False
     """
-    return character['Current HP'] > 0
+    return character["Health"] > 0
 
 
 def game():
@@ -341,14 +387,17 @@ def game():
     rows = 10
     columns = 10
     board = make_board(rows, columns)
-    character = make_character()
     achieved_goal = False
 
-    print("\x1b[31mYou open your eyes. \x1b[0m", end="")
+    name = input("You open your eyes. What's your name? ")
+    character = make_character(name)
+
     describe_current_location(board, character)
     print(f"\nOn the wall to your left, there is a {rows}x{columns} grid. Someone has marked the top left\n"
           f"square with a red 'X' and scribbled 'YOU ARE HERE' next to it. The bottom right square is\n"
           f"hastily circled with the same red marker. Next to it, another message: 'GO HERE TO ESCAPE'")
+
+    print_board(board, character)
 
     while is_alive(character) and not achieved_goal:
         direction = get_direction()
