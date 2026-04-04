@@ -360,6 +360,54 @@ def move_character(character: dict, direction: str):
         raise ValueError("The direction parameter must be 'North', 'South', 'East', or 'West'.")
 
 
+def character_has_leveled(character: dict) -> bool:
+    """
+    Check if the character has enough experience to level up.
+
+    :param character: a dictionary containing the key 'Experience' set to an integer
+    :precondition: character must be a dictionary containing the key 'Experience' set to an integer
+    :postcondition: determine if the character has enough experience to level up
+    :return: whether the character has enough experience to level up, as a boolean
+
+    >>> player = {"Name": "Monty", "Level": 1, "Experience": 9}
+    >>> character_has_leveled(player)
+    False
+
+    >>> player["Experience"] += 1
+    >>> character_has_leveled(player)
+    True
+    """
+    level_two_threshold = 10
+    level_three_threshold = 25
+    current_level = character["Level"]
+    current_experience = character["Experience"]
+
+    if current_level == 1:
+        if current_experience >= level_two_threshold:
+            return True
+
+    if current_level == 2:
+        if current_experience >= level_three_threshold:
+            return True
+    return False
+
+
+def level_up_character(character: dict):
+    """
+    Increase the character level by one.
+
+    :param character: a dictionary containing the key 'Level' set to an integer
+    :precondition: character must be a dictionary containing the key 'Level' set to an integer
+    :postcondition: increase character level by one
+
+    >>> player = {"Name": "Monty", "Level": 1}
+    >>> level_up_character(player)
+    >>> player["Level"]
+    2
+    """
+    character["Level"] += 1
+
+
 def check_if_goal_attained(rows: int, columns: int, character: dict) -> bool:
     """
     Check if the character has reached the bottom right of the board.
@@ -494,8 +542,8 @@ def game():
             if there_is_a_challenger:
                 guessing_game(character)
 
-                # if character_has_leveled(character):
-                #     level_up_character(character)
+                if character_has_leveled(character):
+                    level_up_character(character)
         else:
             print("You cannot go that way. Try again.")
 
