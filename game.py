@@ -94,9 +94,20 @@ def print_board(board: dict, character: dict):
     :param character:
     :return:
     """
-    character_position = character["X-coordinate"], character["Y-coordinate"]
-    rows = board["Rows"]
-    columns = board["Columns"]
+    try:
+        character_position = character["X-coordinate"], character["Y-coordinate"]
+    except KeyError:
+        raise ValueError("Parameter character is missing key 'X-coordinate' or 'Y-coordinate'.")
+
+    try:
+        rows = board["Rows"]
+    except KeyError:
+        raise ValueError("Parameter board is missing key 'Rows'.")
+
+    try:
+        columns = board["Columns"]
+    except KeyError:
+        raise ValueError("Parameter board is missing key 'Columns'.")
 
     print(" ", end="")
     for square in range(columns):
@@ -151,7 +162,7 @@ def describe_current_location(board: dict, character: dict):
     try:
         description = board[(character["X-coordinate"], character["Y-coordinate"])]
     except KeyError:
-        print("That coordinate does not exist on the board.")
+        raise ValueError("That coordinate does not exist on the board.")
     else:
         print(description)
 
@@ -195,7 +206,7 @@ def get_input_and_convert(error_message: str, prompt: str = "Enter input: ") -> 
         try:
             user_input = int(input(prompt))
         except ValueError:
-            print(f"\n{error_message}")
+            raise ValueError(f"\n{error_message}")
         else:
             return user_input
 
