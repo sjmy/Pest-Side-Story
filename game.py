@@ -61,7 +61,7 @@ def make_board(rows: int, columns: int) -> dict:
 
 def make_character(name: str) -> dict:
     """
-    Create a new character with a name, starting location coordinates, level, health, max health,  experience, items,
+    Create a new character with a name, starting location coordinates, level, health, max health, experience, items,
     and beneficial insects.
 
     :param name: a string
@@ -406,6 +406,7 @@ def level_up_character(character: dict):
     2
     """
     character["Level"] += 1
+    print(f"Level up! You are now level {character["Level"]}!")
 
 
 def check_if_goal_attained(rows: int, columns: int, character: dict) -> bool:
@@ -453,9 +454,9 @@ def guessing_game(character: dict):
 
     If the user guesses incorrectly, the character loses 1 HP.
 
-    :param character: a dictionary with key 'Current HP' set to an integer
-    :precondition: character must be a dictionary with key 'Current HP' set to an integer
-    :postcondition: if the user guesses incorrectly, the character key 'Current HP' value is decreased by 1
+    :param character: a dictionary with key 'Health' set to an integer
+    :precondition: character must be a dictionary with key 'Health' set to an integer
+    :postcondition: if the user guesses incorrectly, the character key 'Health' value is decreased by 1
     """
     lower = 1
     upper = 5
@@ -479,7 +480,7 @@ def guessing_game(character: dict):
             print(f"\n\"The number was {secret_number}; how embarrassing for you.\"\n"
                   f"The cat darts behind you and scampers up the wall to a small platform above the door.\n"
                   f"It sits and looks down on you.\n"
-                  f"\n-1 HP\nYou now have {character["Health"]} HP.")
+                  f"\n-1 HP\nYou now have {character["Health"]} health.")
             break
 
 
@@ -542,8 +543,8 @@ def game():
             if there_is_a_challenger:
                 guessing_game(character)
 
-                if character_has_leveled(character):
-                    level_up_character(character)
+            if character_has_leveled(character):
+                level_up_character(character)
         else:
             print("You cannot go that way. Try again.")
 
