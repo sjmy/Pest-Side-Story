@@ -61,29 +61,29 @@ def make_board(rows: int, columns: int) -> dict:
 
 def make_character(name: str) -> dict:
     """
-    Create a new character with a name, starting location coordinates, level, health, experience, items, and beneficial
-    insects.
+    Create a new character with a name, starting location coordinates, level, health, max health,  experience, items,
+    and beneficial insects.
 
     :param name: a string
     :precondition: name must be a string
-    :postcondition: create a new character with a name starting location coordinates, level, health, experience, items,
-                    and beneficial insects
+    :postcondition: create a new character with a name starting location coordinates, level, health, max health,
+                    experience, items, and beneficial insects
     :return: a dictionary with a key 'Name' set to the name parameter, keys 'X-coordinate' and 'Y-coordinate' each set
-             to 0, a key 'Health' set to 0, a key 'Experience' set to 0, a key 'Items' set to an empty dictionary, and a
-             key 'Beneficial Insects' set to an empty dictionary.
+             to 0, a key 'Health' set to 10, a key 'Max Health' set to 10, a key 'Experience' set to 0, a key 'Items'
+             set to an empty dictionary, and a key 'Beneficial Insects' set to an empty dictionary.
 
     >>> player = make_character("Monty")
     >>> player["X-coordinate"], player["Y-coordinate"]
     (0, 0)
 
-    >>> player["Level"], player["Health"], player["Experience"]
-    (1, 10, 0)
+    >>> player["Level"], player["Health"], player["Max Health"], player["Experience"]
+    (1, 10, 10, 0)
 
     >>> player["Name"], type(player["Items"]), type(player["Beneficial Insects"])
     ('Monty', <class 'dict'>, <class 'dict'>)
     """
-    return {"Name": name, "X-coordinate": 0, "Y-coordinate": 0, "Level": 1, "Health": 10, "Experience": 0, "Items": {},
-            "Beneficial Insects": {}}
+    return {"Name": name, "X-coordinate": 0, "Y-coordinate": 0, "Level": 1, "Health": 10, "Max Health": 10,
+            "Experience": 0, "Items": {}, "Beneficial Insects": {}}
 
 
 def print_board(board: dict, character: dict):
@@ -137,6 +137,68 @@ def print_board(board: dict, character: dict):
 
         if col == columns - 1:
             print("|")
+
+
+def print_status(character: dict):
+    """
+
+    :param character:
+    :raises ValueError:
+    :raises ValueError:
+    :raises ValueError:
+    :raises ValueError:
+    :raises ValueError:
+    :return:
+    """
+    items = ""
+    beneficial_insect_friends = ""
+
+    try:
+        name = character["Name"]
+    except KeyError:
+        raise ValueError("Parameter character missing key 'Name'.")
+
+    try:
+        level = character["Level"]
+    except KeyError:
+        raise ValueError("Parameter character missing key 'Level'.")
+
+    try:
+        health = character["Health"]
+    except KeyError:
+        raise ValueError("Parameter character missing key 'Health'.")
+
+    try:
+        max_health = character["Max Health"]
+    except KeyError:
+        raise ValueError("Parameter character missing key 'Max Health'.")
+
+    try:
+        experience = character["Experience"]
+    except KeyError:
+        raise ValueError("Parameter character missing key 'Experience'.")
+
+    print(name)
+    print(f"Level {level}")
+    print(f"Health: {health}/{max_health}")
+    print(f"Experience: {experience}", end=" ")
+
+    if character["Level"] == 1:
+        print(f"(Experience needed to level up: {10 - experience})")
+    elif character["Level"] == 2:
+        print(f"(Experience needed to level up: {25 - experience})")
+    else:
+        print(f"Max level!")
+
+    print(f"Items: ", end="")
+    for item in character["Items"]:
+        items += f"{item}, "
+    print(items[:-2])
+
+    print(f"Beneficial Insect Friends: ", end="")
+    for friend in character["Beneficial Insects"]:
+        beneficial_insect_friends += f"{friend}, "
+    print(beneficial_insect_friends[:-2])
 
 
 def describe_current_location(board: dict, character: dict):
@@ -413,6 +475,7 @@ def game():
           f"hastily circled with the same red marker. Next to it, another message: 'GO HERE TO ESCAPE'")
 
     print_board(board, character)
+    print_status(character)
 
     while is_alive(character) and not achieved_goal:
         direction = get_direction()
