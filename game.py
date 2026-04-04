@@ -485,18 +485,18 @@ def guessing_game(character: dict):
 
 def is_alive(character: dict) -> bool:
     """
-    Check if character is still alive (HP is greater than 0).
+    Check if character is still alive (Health is greater than 0).
 
-    :param character: a dictionary with key 'Current HP' set to an integer
-    :precondition: character must be a dictionary with key 'Current HP' set to an integer
-    :postcondition: determine whether the character key 'Current HP' is greater than 0
-    :return: whether the character key 'Current HP' is greater than 0, as a boolean
+    :param character: a dictionary with key 'Health' set to an integer
+    :precondition: character must be a dictionary with key 'Health' set to an integer
+    :postcondition: determine whether the character key 'Health' is greater than 0
+    :return: whether the character key 'Health' is greater than 0, as a boolean
 
-    >>> player = {"X-coordinate": 3, "Y-coordinate": 4, "Current HP": 1}
+    >>> player = {"X-coordinate": 3, "Y-coordinate": 4, "Health": 1}
     >>> is_alive(player)
     True
 
-    >>> player['Current HP'] -= 1
+    >>> player["Health"] -= 1
     >>> is_alive(player)
     False
     """
