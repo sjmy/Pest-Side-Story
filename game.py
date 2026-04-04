@@ -92,6 +92,9 @@ def print_board(board: dict, character: dict):
 
     :param board:
     :param character:
+    :raises ValueError: if character is missing key 'X-coordinate' or 'Y-coordinate'
+    :raises ValueError: if board is missing key 'Rows'
+    :raises ValueError: if board is missing key 'Columns'
     :return:
     """
     try:
@@ -149,6 +152,7 @@ def describe_current_location(board: dict, character: dict):
     :precondition: character must be a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when
                    combined into a tuple represent a location that exists in board
     :postcondition: the room description associated with the character's location will be printed
+    :raises ValueError: if the coordinate does not exist on the board
 
     >>> gameboard = {(0, 0): "An empty room.", (0, 1): "A different empty room."}
     >>> player = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 5}
@@ -206,7 +210,7 @@ def get_input_and_convert(error_message: str, prompt: str = "Enter input: ") -> 
         try:
             user_input = int(input(prompt))
         except ValueError:
-            raise ValueError(f"\n{error_message}")
+            print(f"\n{error_message}")
         else:
             return user_input
 
