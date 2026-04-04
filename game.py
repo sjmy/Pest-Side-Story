@@ -112,10 +112,10 @@ def print_board(board: dict, character: dict):
     except KeyError:
         raise ValueError("Parameter board is missing key 'Columns'.")
 
-    print(" ", end="")
+    print("+", end="")
     for square in range(columns):
-        print("_", end="")
-    print()
+        print("-", end="")
+    print("+")
 
     for key in board.keys():
         if key == "Rows" or key == "Columns":
@@ -130,13 +130,15 @@ def print_board(board: dict, character: dict):
             print(character["Name"][0], end="")
             continue
 
-        if row == rows - 1:
-            print("_", end="")
-        else:
-            print(" ", end="")
+        print(" ", end="")
 
         if col == columns - 1:
             print("|")
+
+    print("+", end="")
+    for square in range(columns):
+        print("-", end="")
+    print("+")
 
 
 def print_status(character: dict):
@@ -436,16 +438,94 @@ def check_if_goal_attained(rows: int, columns: int, character: dict) -> bool:
     return (character["X-coordinate"], character["Y-coordinate"]) == (rows - 1, columns - 1)
 
 
-def check_for_foes() -> bool:
+def aphids() -> bool:
     """
-    Check if a foe is encountered.
+    Check for aphids.
 
-    There is a 25% chance of encountering a foe.
+    There is a 50% chance of encountering aphids.
 
-    :postcondition: ensure that a foe is encountered 25% of the time
-    :return: whether a foe has been encountered, as a boolean
+    :postcondition: ensure that aphids are encountered 50% of the time
+    :return: whether aphids have been encountered, as a boolean
     """
-    return random.randint(1, 4) == 1
+    return random.randint(1, 2) == 1
+
+
+def ants() -> bool:
+    """
+    Check for ants.
+
+    There is a 33% chance of encountering ants.
+
+    :postcondition: ensure that ants are encountered 33% of the time
+    :return: whether ants have been encountered, as a boolean
+    """
+    return random.randint(1, 3) == 1
+
+
+def beneficial_insects() -> bool:
+    """
+    Check for beneficial insects.
+
+    There is a 50% chance of encountering a beneficial insect.
+
+    :postcondition: ensure that a beneficial insect is encountered 50% of the time
+    :return: whether a beneficial insect has been encountered, as a boolean
+    """
+    return random.randint(1, 2) == 1
+
+
+def fight_ant(character: dict):
+    """
+    Fight the ant.
+    If level 1, it’s a farmer ant, will run away if threatened.
+    If level 2, it’s a soldier ant, will fight. Attack with garden shears, diatomaceous earth, or beneficial insect.
+    If level 3, it’s a stronger soldier ant, will fight. Dragonfly will almost kill it.
+
+    :param character:
+    :return:
+    """
+    pass
+
+
+def destroy_aphids(character: dict):
+    """
+    Destroy aphids.
+
+    :param character:
+    :return:
+    """
+    pass
+
+
+def insect_spot_available(character: dict) -> bool:
+    """
+    Check if character has fewer beneficial insects than their current level.
+
+    :param character: a dictionary with key 'Beneficial Insects' set to an integer and key 'Level' set to an integer
+    :precondition: character must be a dictionary with key 'Beneficial Insects' set to an integer and key 'Level' set to
+                   an integer
+    :return: whether the character has fewer beneficial insects than their current level, as a boolean
+    """
+    return len(character["Beneficial Insects"]) < character["Level"]
+
+
+def answer_insect_riddle(character: dict) -> bool:
+    """
+    Answer the beneficial insect's riddle.
+
+    :return:
+    """
+    pass
+
+
+def get_beneficial_insect(character: dict):
+    """
+    Get the beneficial insect to join character.
+
+    :param character:
+    :return:
+    """
+    pass
 
 
 def guessing_game(character: dict):
@@ -538,10 +618,15 @@ def game():
             if achieved_goal:
                 break
 
-            there_is_a_challenger = check_for_foes()
-
-            if there_is_a_challenger:
-                guessing_game(character)
+            if aphids():
+                if ants():
+                    fight_ant(character)
+                if not is_alive(character):
+                    break
+                destroy_aphids(character)
+            elif insect_spot_available(character) and beneficial_insects():
+                if answer_insect_riddle(character):
+                    get_beneficial_insect(character)
 
             if character_has_leveled(character):
                 level_up_character(character)
