@@ -70,7 +70,7 @@ def make_character(name: str) -> dict:
                     experience, items, and beneficial insects
     :return: a dictionary with a key 'Name' set to the name parameter, keys 'X-coordinate' and 'Y-coordinate' each set
              to 0, a key 'Health' set to 10, a key 'Max Health' set to 10, a key 'Experience' set to 0, a key 'Items'
-             set to an empty dictionary, and a key 'Beneficial Insects' set to an empty dictionary.
+             set to an empty list, and a key 'Beneficial Insects' set to an empty list.
 
     >>> player = make_character("Monty")
     >>> player["X-coordinate"], player["Y-coordinate"]
@@ -80,10 +80,10 @@ def make_character(name: str) -> dict:
     (1, 10, 10, 0)
 
     >>> player["Name"], type(player["Items"]), type(player["Beneficial Insects"])
-    ('Monty', <class 'dict'>, <class 'dict'>)
+    ('Monty', <class 'list'>, <class 'list'>)
     """
     return {"Name": name, "X-coordinate": 0, "Y-coordinate": 0, "Level": 1, "Health": 10, "Max Health": 10,
-            "Experience": 0, "Items": {}, "Beneficial Insects": {}}
+            "Experience": 0, "Items": [], "Beneficial Insects": []}
 
 
 def print_board(board: dict, character: dict):
@@ -522,10 +522,10 @@ def insect_spot_available(character: dict) -> bool:
     """
     Check if character has fewer beneficial insects than their current level.
 
-    :param character: a dictionary with key 'Beneficial Insects' set to an integer and key 'Level' set to an integer
-    :precondition: character must be a dictionary with key 'Beneficial Insects' set to an integer and key 'Level' set to
-                   an integer
-    :postcondition:
+    :param character: a dictionary with key 'Beneficial Insects' set to a dict and key 'Level' set to an integer
+    :precondition: character must be a dictionary with key 'Beneficial Insects' set to a dictionary and key 'Level' set
+                   to an integer
+    :postcondition: determine if the character has fewer beneficial insects than their current level
     :return: whether the character has fewer beneficial insects than their current level, as a boolean
     """
     return len(character["Beneficial Insects"]) < character["Level"]
@@ -546,15 +546,15 @@ def answer_insect_riddle(character: dict, insect: dict) -> bool:
 
 def add_beneficial_insect(character: dict, insect: dict):
     """
-    Add the beneficial insect to character's 'Beneficial Insects'.
+    Add the beneficial insect to character's 'Beneficial Insects' list.
 
-    :param character:
-    :param insect:
-    :precondition:
-    :postcondition:
-    :return:
+    :param character: a dictionary with key 'Beneficial Insects' set to a list
+    :param insect: a dictionary
+    :precondition: character must be a dictionary with key 'Beneficial Insects' set to a list
+    :precondition: insect must be a dictionary
+    :postcondition: add insect to the character's 'Beneficial Insects' list
     """
-    pass
+    character["Beneficial Insects"].append(insect)
 
 
 def guessing_game(character: dict):
