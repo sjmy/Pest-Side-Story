@@ -454,24 +454,24 @@ def ants() -> bool:
     """
     Check for ants.
 
-    There is a 33% chance of encountering ants.
+    There is a 50% chance of encountering ants.
 
     :postcondition: ensure that ants are encountered 33% of the time
     :return: whether ants have been encountered, as a boolean
     """
-    return random.randint(1, 3) == 1
+    return random.randint(1, 2) == 1
 
 
 def beneficial_insects() -> bool:
     """
     Check for beneficial insects.
 
-    There is a 50% chance of encountering a beneficial insect.
+    There is a 33% chance of encountering a beneficial insect.
 
     :postcondition: ensure that a beneficial insect is encountered 50% of the time
     :return: whether a beneficial insect has been encountered, as a boolean
     """
-    return random.randint(1, 2) == 1
+    return random.randint(1, 3) == 1
 
 
 def fight_ant(character: dict):
@@ -482,6 +482,8 @@ def fight_ant(character: dict):
     If level 3, it’s a stronger soldier ant, will fight. Dragonfly will almost kill it.
 
     :param character:
+    :precondition:
+    :postcondition:
     :return:
     """
     pass
@@ -492,9 +494,28 @@ def destroy_aphids(character: dict):
     Destroy aphids.
 
     :param character:
+    :precondition:
+    :postcondition:
     :return:
     """
     pass
+
+
+def get_insect(character: dict) -> dict:
+    """
+    Select insect based on the character's level.
+
+    :param character: a dictionary with the key 'Level' set to an integer
+    :precondition: character must be a dictionary with the key 'Level' set to an integer
+    :postcondition: select insect correlated to character level in insects
+    :return: insect correlated to character level in insects, as a dictionary
+    """
+    character_level = character["Level"]
+    insects = [{"Name": "Ladybug", "Health": 10, "Attack": 2},
+               {"Name": "Hoverfly", "Health": 12, "Attack": 4},
+               {"Name": "Dragonfly", "Health": 20, "Attack": 7}]
+
+    return insects[character_level - 1]
 
 
 def insect_spot_available(character: dict) -> bool:
@@ -504,25 +525,33 @@ def insect_spot_available(character: dict) -> bool:
     :param character: a dictionary with key 'Beneficial Insects' set to an integer and key 'Level' set to an integer
     :precondition: character must be a dictionary with key 'Beneficial Insects' set to an integer and key 'Level' set to
                    an integer
+    :postcondition:
     :return: whether the character has fewer beneficial insects than their current level, as a boolean
     """
     return len(character["Beneficial Insects"]) < character["Level"]
 
 
-def answer_insect_riddle(character: dict) -> bool:
+def answer_insect_riddle(character: dict, insect: dict) -> bool:
     """
     Answer the beneficial insect's riddle.
 
+    :param character:
+    :param insect:
+    :precondition:
+    :postcondition:
     :return:
     """
     pass
 
 
-def get_beneficial_insect(character: dict):
+def add_beneficial_insect(character: dict, insect: dict):
     """
-    Get the beneficial insect to join character.
+    Add the beneficial insect to character's 'Beneficial Insects'.
 
     :param character:
+    :param insect:
+    :precondition:
+    :postcondition:
     :return:
     """
     pass
@@ -625,8 +654,9 @@ def game():
                     break
                 destroy_aphids(character)
             elif insect_spot_available(character) and beneficial_insects():
-                if answer_insect_riddle(character):
-                    get_beneficial_insect(character)
+                insect = get_insect(character)
+                if answer_insect_riddle(character, insect):
+                    add_beneficial_insect(character, insect)
 
             if character_has_leveled(character):
                 level_up_character(character)
