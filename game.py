@@ -535,19 +535,34 @@ def destroy_aphids(character: dict):
 
 def get_insect(character: dict) -> dict:
     """
-    Select insect based on the character's level.
+    Get an insect based on the character's level.
 
     :param character: a dictionary with the key 'Level' set to an integer
     :precondition: character must be a dictionary with the key 'Level' set to an integer
-    :postcondition: select insect correlated to character level in insects
-    :return: insect correlated to character level in insects, as a dictionary
-    """
-    character_level = character["Level"]
-    insects = [{"Name": "Ladybug", "HP": 10, "Attack": 2},
-               {"Name": "Hoverfly", "HP": 12, "Attack": 4},
-               {"Name": "Dragonfly", "HP": 20, "Attack": 7}]
+    :postcondition: create insect with keys 'Name', 'HP', and 'Attack' with values based on character level
+    :return: a dictionary with key 'Name' set to a string, and 'HP' and 'Attack' both set to integers based on character
+             level
 
-    return insects[character_level - 1]
+    >>> test_character = {"Level": 1}
+    >>> get_insect(test_character)
+    {'Name': 'Ladybug', 'HP': 10, 'Attack': 2}
+
+    >>> test_character["Level"] = 3
+    >>> get_insect(test_character)
+    {'Name': 'Dragonfly', 'HP': 20, 'Attack': 7}
+    """
+    insect = {"Name": "Ladybug", "HP": 10, "Attack": 2}
+    character_level = character["Level"]
+
+    if character_level == 2:
+        insect["Name"] = "Hoverfly"
+        insect["HP"] = 12
+        insect["Attack"] = 4
+    elif character_level > 2:
+        insect["Name"] = "Dragonfly"
+        insect["HP"] = 20
+        insect["Attack"] = 7
+    return insect
 
 
 def insect_spot_available(character: dict) -> bool:
