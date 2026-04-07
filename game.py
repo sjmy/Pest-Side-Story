@@ -17,18 +17,18 @@ def make_board(rows: int, columns: int) -> dict:
     :param rows: a positive, non-zero integer
     :param columns: a positive, non-zero integer
     :precondition: rows and columns must be positive and non-zero integers
-    :postcondition: pair each coordinate with a random room description from room_descriptions, add row and column info
-                    to the board
+    :postcondition: pair each coordinate with a random room description from room_descriptions, add row and column
+                    amounts to board
     :raises ValueError: if rows is not a positive, non-zero integer
     :raises ValueError: if columns is not a positive, non-zero integer
-    :return: a dictionary with a key 'Row' set to rows, a key 'Column' set to columns, and all other keys are tuples
+    :return: a dictionary with a key 'Row' set to rows, a key 'Columns' set to columns, and all other keys are tuples
              with the board coordinate and the corresponding value is the room description as a string
 
     >>> gameboard = make_board(2, 2)
-    >>> type(gameboard[(0, 0)])
-    <class 'str'>
+    >>> type(gameboard[(0, 0)]), type(gameboard["Rows"]), type(gameboard["Columns"])
+    (<class 'str'>, <class 'int'>, <class 'int'>)
     >>> len(gameboard)
-    4
+    6
     """
     board = {}
     room_descriptions = [
@@ -61,29 +61,29 @@ def make_board(rows: int, columns: int) -> dict:
 
 def make_character(name: str) -> dict:
     """
-    Create a new character with a name, starting location coordinates, level, health, max health, experience, items,
+    Create a new character with a name, starting location coordinates, level, HP, max HP, XP, items,
     and beneficial insects.
 
     :param name: a string
     :precondition: name must be a string
-    :postcondition: create a new character with a name starting location coordinates, level, health, max health,
-                    experience, items, and beneficial insects
+    :postcondition: create a new character with a name starting location coordinates, level, HP, max HP, XP, items,
+                    and beneficial insects
     :return: a dictionary with a key 'Name' set to the name parameter, keys 'X-coordinate' and 'Y-coordinate' each set
-             to 0, a key 'Health' set to 10, a key 'Max Health' set to 10, a key 'Experience' set to 0, a key 'Items'
+             to 0, a key 'HP' set to 10, a key 'Max HP' set to 10, a key 'XP' set to 0, a key 'Items'
              set to an empty list, and a key 'Beneficial Insects' set to an empty list.
 
     >>> player = make_character("Monty")
     >>> player["X-coordinate"], player["Y-coordinate"]
     (0, 0)
 
-    >>> player["Level"], player["Health"], player["Max Health"], player["Experience"]
+    >>> player["Level"], player["HP"], player["Max HP"], player["XP"]
     (1, 10, 10, 0)
 
     >>> player["Name"], type(player["Items"]), type(player["Beneficial Insects"])
     ('Monty', <class 'list'>, <class 'list'>)
     """
-    return {"Name": name, "X-coordinate": 0, "Y-coordinate": 0, "Level": 1, "Health": 10, "Max Health": 10,
-            "Experience": 0, "Items": [], "Beneficial Insects": []}
+    return {"Name": name, "X-coordinate": 0, "Y-coordinate": 0, "Level": 1, "HP": 10, "Max HP": 10,
+            "XP": 0, "Items": [], "Beneficial Insects": []}
 
 
 def print_board(board: dict, character: dict):
@@ -103,7 +103,7 @@ def print_board(board: dict, character: dict):
         raise ValueError("Parameter character is missing key 'X-coordinate' or 'Y-coordinate'.")
 
     try:
-        rows = board["Rows"]
+        board["Rows"]
     except KeyError:
         raise ValueError("Parameter board is missing key 'Rows'.")
 
@@ -166,29 +166,29 @@ def print_status(character: dict):
         raise ValueError("Parameter character missing key 'Level'.")
 
     try:
-        health = character["Health"]
+        hp = character["HP"]
     except KeyError:
-        raise ValueError("Parameter character missing key 'Health'.")
+        raise ValueError("Parameter character missing key 'HP'.")
 
     try:
-        max_health = character["Max Health"]
+        max_hp = character["Max HP"]
     except KeyError:
-        raise ValueError("Parameter character missing key 'Max Health'.")
+        raise ValueError("Parameter character missing key 'Max HP'.")
 
     try:
-        experience = character["Experience"]
+        xp = character["XP"]
     except KeyError:
-        raise ValueError("Parameter character missing key 'Experience'.")
+        raise ValueError("Parameter character missing key 'XP'.")
 
     print(name)
     print(f"Level {level}")
-    print(f"Health: {health}/{max_health}")
-    print(f"Experience: {experience}", end=" ")
+    print(f"HP: {hp}/{max_hp}")
+    print(f"XP: {xp}", end=" ")
 
     if character["Level"] == 1:
-        print(f"(Experience needed to level up: {10 - experience})")
+        print(f"(Experience needed to level up: {10 - xp})")
     elif character["Level"] == 2:
-        print(f"(Experience needed to level up: {25 - experience})")
+        print(f"(Experience needed to level up: {25 - xp})")
     else:
         print(f"Max level!")
 
@@ -298,7 +298,7 @@ def validate_move(board: dict, character: dict, direction: str) -> bool:
     :return: whether the character can move in the requested direction on the board, as a boolean
 
     >>> gameboard = {(0, 0): "Room A", (0, 1): "Room B", (1, 0): "Room C", (1, 1): "Room D"}
-    >>> player = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 5}
+    >>> player = {"X-coordinate": 0, "Y-coordinate": 0}
     >>> move = "South"
     >>> validate_move(gameboard, player, move)
     True
@@ -339,16 +339,16 @@ def move_character(character: dict, direction: str):
     :postcondition: update the character's 'X-coordinate' or 'Y-coordinate' key based on the direction
     :raises ValueError: if direction is not 'North', 'South', 'East', or 'West'
 
-    >>> player = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 5}
+    >>> player = {"X-coordinate": 0, "Y-coordinate": 0}
     >>> move = "South"
     >>> move_character(player, move)
     >>> player
-    {'X-coordinate': 1, 'Y-coordinate': 0, 'Current HP': 5}
+    {'X-coordinate': 1, 'Y-coordinate': 0}
 
     >>> move = "East"
     >>> move_character(player, move)
     >>> player
-    {'X-coordinate': 1, 'Y-coordinate': 1, 'Current HP': 5}
+    {'X-coordinate': 1, 'Y-coordinate': 1}
     """
     if direction == "North":
         character["X-coordinate"] -= 1
@@ -362,34 +362,34 @@ def move_character(character: dict, direction: str):
         raise ValueError("The direction parameter must be 'North', 'South', 'East', or 'West'.")
 
 
-def character_has_leveled(character: dict) -> bool:
+def character_has_levelled(character: dict) -> bool:
     """
-    Check if the character has enough experience to level up.
+    Check if the character has enough XP to level up.
 
-    :param character: a dictionary containing the key 'Experience' set to an integer
-    :precondition: character must be a dictionary containing the key 'Experience' set to an integer
-    :postcondition: determine if the character has enough experience to level up
+    :param character: a dictionary containing the key 'XP' set to an integer
+    :precondition: character must be a dictionary containing the key 'XP' set to an integer
+    :postcondition: determine if the character has enough XP to level up
     :return: whether the character has enough experience to level up, as a boolean
 
-    >>> player = {"Name": "Monty", "Level": 1, "Experience": 9}
-    >>> character_has_leveled(player)
+    >>> player = {"Name": "Monty", "Level": 1, "XP": 9}
+    >>> character_has_levelled(player)
     False
 
-    >>> player["Experience"] += 1
-    >>> character_has_leveled(player)
+    >>> player["XP"] += 1
+    >>> character_has_levelled(player)
     True
     """
     level_two_threshold = 10
     level_three_threshold = 25
     current_level = character["Level"]
-    current_experience = character["Experience"]
+    current_xp = character["XP"]
 
     if current_level == 1:
-        if current_experience >= level_two_threshold:
+        if current_xp >= level_two_threshold:
             return True
 
     if current_level == 2:
-        if current_experience >= level_three_threshold:
+        if current_xp >= level_three_threshold:
             return True
     return False
 
@@ -404,6 +404,7 @@ def level_up_character(character: dict):
 
     >>> player = {"Name": "Monty", "Level": 1}
     >>> level_up_character(player)
+    Level up! You are now level 2!
     >>> player["Level"]
     2
     """
@@ -427,11 +428,11 @@ def check_if_goal_attained(rows: int, columns: int, character: dict) -> bool:
 
     >>> board_rows = 5
     >>> board_columns = 5
-    >>> player = {"X-coordinate": 3, "Y-coordinate": 4, "Current HP": 5}
+    >>> player = {"X-coordinate": 3, "Y-coordinate": 4}
     >>> check_if_goal_attained(board_rows, board_columns, player)
     False
 
-    >>> player = {"X-coordinate": 4, "Y-coordinate": 4, "Current HP": 5}
+    >>> player = {"X-coordinate": 4, "Y-coordinate": 4}
     >>> check_if_goal_attained(board_rows, board_columns, player)
     True
     """
@@ -511,9 +512,9 @@ def get_insect(character: dict) -> dict:
     :return: insect correlated to character level in insects, as a dictionary
     """
     character_level = character["Level"]
-    insects = [{"Name": "Ladybug", "Health": 10, "Attack": 2},
-               {"Name": "Hoverfly", "Health": 12, "Attack": 4},
-               {"Name": "Dragonfly", "Health": 20, "Attack": 7}]
+    insects = [{"Name": "Ladybug", "HP": 10, "Attack": 2},
+               {"Name": "Hoverfly", "HP": 12, "Attack": 4},
+               {"Name": "Dragonfly", "HP": 20, "Attack": 7}]
 
     return insects[character_level - 1]
 
@@ -541,7 +542,7 @@ def answer_insect_riddle(character: dict, insect: dict) -> bool:
     :postcondition:
     :return:
     """
-    pass
+    return True
 
 
 def add_beneficial_insect(character: dict, insect: dict):
@@ -585,32 +586,32 @@ def guessing_game(character: dict):
         if guess < lower or guess > upper:
             print(f"\nPlease enter an integer between {lower} and {upper} inclusive.")
         else:
-            character["Health"] -= 1
+            character["HP"] -= 1
             print(f"\n\"The number was {secret_number}; how embarrassing for you.\"\n"
                   f"The cat darts behind you and scampers up the wall to a small platform above the door.\n"
                   f"It sits and looks down on you.\n"
-                  f"\n-1 HP\nYou now have {character["Health"]} health.")
+                  f"\n-1 HP\nYou now have {character["HP"]} health.")
             break
 
 
 def is_alive(character: dict) -> bool:
     """
-    Check if character is still alive (Health is greater than 0).
+    Check if character is still alive (HP is greater than 0).
 
-    :param character: a dictionary with key 'Health' set to an integer
-    :precondition: character must be a dictionary with key 'Health' set to an integer
-    :postcondition: determine whether the character key 'Health' is greater than 0
-    :return: whether the character key 'Health' is greater than 0, as a boolean
+    :param character: a dictionary with key 'HP' set to an integer
+    :precondition: character must be a dictionary with key 'HP' set to an integer
+    :postcondition: determine whether the character key 'HP' is greater than 0
+    :return: whether the character key 'HP' is greater than 0, as a boolean
 
-    >>> player = {"X-coordinate": 3, "Y-coordinate": 4, "Health": 1}
+    >>> player = {"X-coordinate": 3, "Y-coordinate": 4, "HP": 1}
     >>> is_alive(player)
     True
 
-    >>> player["Health"] -= 1
+    >>> player["HP"] -= 1
     >>> is_alive(player)
     False
     """
-    return character["Health"] > 0
+    return character["HP"] > 0
 
 
 def game():
@@ -648,17 +649,23 @@ def game():
                 break
 
             if aphids():
+                print("Aphids!")
                 if ants():
+                    print(f"Ant! {character["Name"]} is {character["Level"]}")
                     fight_ant(character)
                 if not is_alive(character):
                     break
+                print("Destroy aphids!")
                 destroy_aphids(character)
             elif insect_spot_available(character) and beneficial_insects():
+                print(f"Insect spot available! Current beneficial insects: {character["Beneficial Insects"]}")
                 insect = get_insect(character)
                 if answer_insect_riddle(character, insect):
+                    print(f"Riddle answered correctly! Add {insect}")
                     add_beneficial_insect(character, insect)
 
-            if character_has_leveled(character):
+            if character_has_levelled(character):
+                print("Level up!")
                 level_up_character(character)
         else:
             print("You cannot go that way. Try again.")

@@ -51,7 +51,7 @@ class TestMakeBoard(TestCase):
         board = make_board(rows, columns)
 
         expected = len(board)
-        actual = rows * columns
+        actual = rows * columns + 2  # 'Rows' and 'Columns' entries
         self.assertEqual(expected, actual)
 
     def test_board_keys(self):
@@ -60,6 +60,7 @@ class TestMakeBoard(TestCase):
         board = make_board(rows, columns)
 
         expected = {(row, col) for row in range(rows) for col in range(columns)}
+        expected.update(("Rows", "Columns"))
         actual = board.keys()
         self.assertEqual(expected, actual)
 
@@ -68,17 +69,16 @@ class TestMakeBoard(TestCase):
         columns = 2
         board = make_board(rows, columns)
 
-        valid_room_descriptions = [
+        valid_room_descriptions_with_rows_columns = [
             "You're in a small underground parking garage.",
             "This room is full of well-cared for houseplants.",
             "You're in a lush forested room. The air smells delicious.",
             "A cool breeze wafts through an open window on your right.",
-            "You find yourself in a convenience store.",
-            "You're in an empty classroom.",
-            "You're standing in a very quiet library. The room is tiny, but the ceiling is at least a few stories high.",
-            "You're in a display bedroom at a furniture store. The bed looks really comfortable.",
+            "You find yourself in a convenience store.", "You're in an empty classroom.",
+            "You're standing in a very quiet library. The room is tiny, but the ceiling is at least a few stories high."
+            , "You're in a display bedroom at a furniture store. The bed looks really comfortable.",
             "A shag-carpeted conversation pit occupies the centre of this dimly lit living room.",
-            "You're inside a humid greenhouse full of exotic tropical plants."]
+            "You're inside a humid greenhouse full of exotic tropical plants.", 2, 2]
 
         for value in board.values():
-            self.assertIn(value, valid_room_descriptions)
+            self.assertIn(value, valid_room_descriptions_with_rows_columns)
