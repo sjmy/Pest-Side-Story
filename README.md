@@ -26,8 +26,10 @@ sjmy
 | Mutable data structure             |                   |
 | Exceptions, exception handling     |                   |
 | List/dictionary comprehension      |                   |
-| Selection using if-statement       |                   |
-| Repetition using for or while loop |                   |
+| Selection using if-statement       | move_character()  |
+| Repetition using for or while loop | get_direction()   |
 | Membership operator                |                   |
-| Range function                     |                   |
-| Function annotations               |                   |
+| Range function                     | make_board()      |
+| Function annotations               | make_board()      |
+| Itertools function                 |                   |
+| Random module                      | aphids()          |
