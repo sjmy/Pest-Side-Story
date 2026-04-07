@@ -475,19 +475,50 @@ def beneficial_insects() -> bool:
     return random.randint(1, 3) == 1
 
 
-def fight_ant(character: dict):
+def get_ant(character: dict) -> dict:
+    """
+    Get an ant based on the character's level.
+
+    :param character: a dictionary with the key 'Level' set to an integer
+    :precondition: character must be a dictionary with the key 'Level' set to an integer
+    :postcondition: create ant with keys 'Name', 'HP', and 'Attack' with values based on character level
+    :return: a dictionary with key 'Name' set to a string, and 'HP' and 'Attack' both set to integers based on character
+             level
+
+    >>> test_character = {"Level": 1}
+    >>> get_ant(test_character)
+    {'Name': 'Farmer Ant', 'HP': 3, 'Attack': 1}
+
+    >>> test_character["Level"] = 2
+    >>> get_ant(test_character)
+    {'Name': 'Soldier Ant', 'HP': 7, 'Attack': 2}
+    """
+    ant = {"Name": "Farmer Ant", "HP": 3, "Attack": 1}
+    character_level = character["Level"]
+
+    if character_level == 2:
+        ant["Name"] = "Soldier Ant"
+        ant["HP"] = 7
+        ant["Attack"] = 2
+    elif character_level > 2:
+        ant["Name"] = "Queen's Guard Ant"
+        ant["HP"] = 10
+        ant["Attack"] = 4
+    return ant
+
+
+def fight_ant(character: dict, ant: dict):
     """
     Fight the ant.
-    If level 1, it’s a farmer ant, will run away if threatened.
-    If level 2, it’s a soldier ant, will fight. Attack with garden shears, diatomaceous earth, or beneficial insect.
-    If level 3, it’s a stronger soldier ant, will fight. Dragonfly will almost kill it.
+
+    If level 1, it’s a Farmer Ant, will run away if threatened.
+    If level 2, it’s a Soldier Ant, will fight. Attack with garden shears, diatomaceous earth, or beneficial insect.
+    If level 3, it’s a Queen's Guard Ant, will fight. Dragonfly will almost kill it.
 
     :param character:
-    :precondition:
-    :postcondition:
+    :param ant:
     :return:
     """
-    pass
 
 
 def destroy_aphids(character: dict):
@@ -652,7 +683,8 @@ def game():
                 print("Aphids!")
                 if ants():
                     print(f"Ant! {character["Name"]} is {character["Level"]}")
-                    fight_ant(character)
+                    ant = get_ant(character)
+                    fight_ant(character, ant)
                 if not is_alive(character):
                     break
                 print("Destroy aphids!")
