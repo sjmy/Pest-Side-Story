@@ -1,0 +1,44 @@
+"""
+Sam Mynott
+A00542458
+
+Define ANSI escape sequence colour codes.
+"""
+
+def ansi_colours():
+    """
+    Define ANSI escape sequence colour codes in a dictionary for easier access.
+
+    :postcondition: create a dictionary with keys 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white', and
+                    'end' with values set to their respective ANSI escape sequence string
+    :return: a dictionary with keys 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white', and 'end' with values
+             set to their respective ANSI escape sequence string
+    """
+    colours = {"red": "\x1b[1;31m",
+               "green": "\x1b[1;32m",
+               "yellow": "\x1b[1;33m",
+               "blue": "\x1b[1;34m",
+               "magenta": "\x1b[1;35m",
+               "cyan": "\x1b[1;36m",
+               "white": "\x1b[1;37m",
+               "end": "\x1b[0m"}
+    return colours
+
+
+def main():
+    """
+    Drive the program.
+    """
+    colours = ansi_colours()
+
+    print(f"{colours["red"]}Red{colours["end"]}")
+    print(f"{colours["green"]}Green{colours["end"]}")
+    print(f"{colours["yellow"]}Yellow{colours["end"]}")
+    print(f"{colours["blue"]}Blue{colours["end"]}")
+    print(f"{colours["magenta"]}Magenta{colours["end"]}")
+    print(f"{colours["cyan"]}Cyan{colours["end"]}")
+    print(f"{colours["white"]}White{colours["end"]}")
+
+
+if __name__ == "__main__":
+    main()

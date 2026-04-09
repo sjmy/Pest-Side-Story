@@ -7,6 +7,7 @@ room before their HP hits 0. When entering a new room, the character has a 25% c
 with a cat. If the character loses the guessing game, they lose 1 HP.
 """
 
+from colours import ansi_colours
 import random
 
 
@@ -666,12 +667,13 @@ def game():
 
     :postcondition: game loops until character is out of HP or character reaches bottom right square of the board
     """
+    colours = ansi_colours()
     rows = 10
     columns = 10
     board = make_board(rows, columns)
     achieved_goal = False
 
-    name = input("You open your eyes. What's your name? ")
+    name = input(f"You open your eyes. What's your {colours["blue"]}name{colours["end"]}? ")
     character = make_character(name)
 
     describe_current_location(board, character)
