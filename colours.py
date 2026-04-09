@@ -5,6 +5,7 @@ A00542458
 Define ANSI escape sequence colour codes.
 """
 
+
 def ansi_colours():
     """
     Define ANSI escape sequence colour codes in a dictionary for easier access.
