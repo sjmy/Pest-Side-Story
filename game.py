@@ -62,29 +62,29 @@ def make_board(rows: int, columns: int) -> dict:
 
 def make_character(name: str) -> dict:
     """
-    Create a new character with a name, starting location coordinates, level, HP, max HP, XP, items,
+    Create a new character with a name, starting location coordinates, level, HP, max HP, XP, attack, items,
     and beneficial insects.
 
     :param name: a string
     :precondition: name must be a string
-    :postcondition: create a new character with a name starting location coordinates, level, HP, max HP, XP, items,
-                    and beneficial insects
+    :postcondition: create a new character with a name starting location coordinates, level, HP, max HP, XP, attack,
+                    items, and beneficial insects
     :return: a dictionary with a key 'Name' set to the name parameter, keys 'X-coordinate' and 'Y-coordinate' each set
-             to 0, a key 'HP' set to 10, a key 'Max HP' set to 10, a key 'XP' set to 0, a key 'Items'
-             set to an empty list, and a key 'Beneficial Insects' set to an empty list.
+             to 0, a key 'HP' set to 10, a key 'Max HP' set to 10, a key 'XP' set to 0, a key 'Attack' set to 1, a key
+             'Items' set to an empty list, and a key 'Beneficial Insects' set to an empty list.
 
     >>> player = make_character("Monty")
     >>> player["X-coordinate"], player["Y-coordinate"]
     (0, 0)
 
-    >>> player["Level"], player["HP"], player["Max HP"], player["XP"]
-    (1, 10, 10, 0)
+    >>> player["Level"], player["HP"], player["Max HP"], player["XP"], player["Attack"]
+    (1, 10, 10, 0, 1)
 
     >>> player["Name"], type(player["Items"]), type(player["Beneficial Insects"])
     ('Monty', <class 'list'>, <class 'list'>)
     """
     return {"Name": name, "X-coordinate": 0, "Y-coordinate": 0, "Level": 1, "HP": 10, "Max HP": 10,
-            "XP": 0, "Items": [], "Beneficial Insects": []}
+            "XP": 0, "Attack": 1, "Items": [], "Beneficial Insects": []}
 
 
 def print_board(board: dict, character: dict):
@@ -151,11 +151,10 @@ def print_status(character: dict):
     :raises ValueError:
     :raises ValueError:
     :raises ValueError:
+    :raises ValueError:
+    :raises ValueError:
     :return:
     """
-    items = ""
-    beneficial_insect_friends = ""
-
     try:
         name = character["Name"]
     except KeyError:
@@ -181,27 +180,35 @@ def print_status(character: dict):
     except KeyError:
         raise ValueError("Parameter character missing key 'XP'.")
 
+    try:
+        items = character["Items"]
+    except KeyError:
+        raise ValueError("Parameter character missing key 'Items'.")
+
+    try:
+        insect_friends = character["Beneficial Insects"]
+    except KeyError:
+        raise ValueError("Parameter character missing key 'Beneficial Insects'.")
+
     print(name)
-    print(f"Level {level}")
-    print(f"HP: {hp}/{max_hp}")
-    print(f"XP: {xp}", end=" ")
+    print(f"Level {level} | HP: {hp}/{max_hp} | XP: {xp}", end=" ")
 
     if character["Level"] == 1:
-        print(f"(Experience needed to level up: {10 - xp})")
+        print(f"({10 - xp} XP to next level)")
     elif character["Level"] == 2:
-        print(f"(Experience needed to level up: {25 - xp})")
+        print(f"({25 - xp} XP to next level)")
     else:
         print(f"Max level!")
 
-    print(f"Items: ", end="")
-    for item in character["Items"]:
-        items += f"{item}, "
-    print(items[:-2])
+    if len(items) > 0:
+        print(f"\nItems:")
+    for item in items:
+        print(f"{item["Name"]} | Attack: {item["Attack"]}")
 
-    print(f"Beneficial Insect Friends: ", end="")
-    for friend in character["Beneficial Insects"]:
-        beneficial_insect_friends += f"{friend}, "
-    print(beneficial_insect_friends[:-2])
+    if len(insect_friends) > 0:
+        print(f"\nBeneficial Insect Friends:")
+    for friend in insect_friends:
+        print(f"{friend["Name"]} | HP: {friend["HP"]}/{friend["HP"]} | Attack: {friend["Attack"]}")
 
 
 def describe_current_location(board: dict, character: dict):
@@ -482,28 +489,30 @@ def get_ant(character: dict) -> dict:
 
     :param character: a dictionary with the key 'Level' set to an integer
     :precondition: character must be a dictionary with the key 'Level' set to an integer
-    :postcondition: create ant with keys 'Name', 'HP', and 'Attack' with values based on character level
-    :return: a dictionary with key 'Name' set to a string, and 'HP' and 'Attack' both set to integers based on character
-             level
+    :postcondition: create ant with keys 'Name', 'HP', 'Max HP', and 'Attack' with values based on character level
+    :return: a dictionary with key 'Name' set to a string, and 'HP', 'Max HP', and 'Attack' set to integers based on
+             character level
 
     >>> test_character = {"Level": 1}
     >>> get_ant(test_character)
-    {'Name': 'Farmer Ant', 'HP': 3, 'Attack': 1}
+    {'Name': 'Farmer Ant', 'HP': 3, 'Max HP': 3, 'Attack': 1}
 
     >>> test_character["Level"] = 2
     >>> get_ant(test_character)
-    {'Name': 'Soldier Ant', 'HP': 7, 'Attack': 2}
+    {'Name': 'Soldier Ant', 'HP': 7, 'Max HP': 7, 'Attack': 2}
     """
-    ant = {"Name": "Farmer Ant", "HP": 3, "Attack": 1}
+    ant = {"Name": "Farmer Ant", "HP": 3, "Max HP": 3, "Attack": 1}
     character_level = character["Level"]
 
     if character_level == 2:
         ant["Name"] = "Soldier Ant"
         ant["HP"] = 7
+        ant["Max HP"] = 7
         ant["Attack"] = 2
     elif character_level > 2:
         ant["Name"] = "Queen's Guard Ant"
         ant["HP"] = 10
+        ant["Max HP"] = 10
         ant["Attack"] = 4
     return ant
 
@@ -520,6 +529,34 @@ def fight_ant(character: dict, ant: dict):
     :param ant:
     :return:
     """
+    colours = ansi_colours()
+    ant_type = {ant["Name"]}
+
+    print(f"{colours["yellow"]}=== FIGHT! ==={colours["end"]}")
+    print(f"The {colours["red"]}{ant_type}{colours["end"]} notices your presence and scurries towards you for"
+          f"inspection.\n")
+    print(f"'Hey! You're not supposed to be here!', the {ant_type} yelps. 'This is a legitimate operation! Leave us"
+          f" alone!'")
+
+    while is_alive(character) and is_alive(ant):
+        # get_attack(character): 1. Use Item 2. Use Fists 3. Use Beneficial Insect
+        #   show what's available for the character
+        #   get_input_and_convert()
+        #   if item or fists, multiply by level
+        # attack(ant, get_attack(character))
+        if not is_alive(ant):
+            break
+        # attack_dialogue(ant)
+        if ant_type == "Farmer Ant":
+            break
+        # choose who the ant is attacking
+        # attack(character or insect, ant["Attack"])
+
+    # BATTLE OVER
+    if not is_alive(character):
+        return
+    # collect_xp(character)
+    #   return
 
 
 def destroy_aphids(character: dict):
@@ -546,22 +583,24 @@ def get_insect(character: dict) -> dict:
 
     >>> test_character = {"Level": 1}
     >>> get_insect(test_character)
-    {'Name': 'Ladybug', 'HP': 10, 'Attack': 2}
+    {'Name': 'Ladybug', 'HP': 10, 'Max HP': 10, 'Attack': 2}
 
     >>> test_character["Level"] = 3
     >>> get_insect(test_character)
-    {'Name': 'Dragonfly', 'HP': 20, 'Attack': 7}
+    {'Name': 'Dragonfly', 'HP': 20, 'Max HP': 20, 'Attack': 7}
     """
-    insect = {"Name": "Ladybug", "HP": 10, "Attack": 2}
+    insect = {"Name": "Ladybug", "HP": 10, "Max HP": 10, "Attack": 2}
     character_level = character["Level"]
 
     if character_level == 2:
         insect["Name"] = "Hoverfly"
         insect["HP"] = 12
+        insect["Max HP"] = 12
         insect["Attack"] = 4
     elif character_level > 2:
         insect["Name"] = "Dragonfly"
         insect["HP"] = 20
+        insect["Max HP"] = 12
         insect["Attack"] = 7
     return insect
 
