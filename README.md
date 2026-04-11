@@ -25,7 +25,7 @@ sjmy
 | Immutable data structure           |                   |
 | Mutable data structure             |                   |
 | Exceptions, exception handling     |                   |
-| List/dictionary comprehension      |                   |
+| List/dictionary comprehension      | choose_target()   |
 | Selection using if-statement       | move_character()  |
 | Repetition using for or while loop | get_direction()   |
 | Membership operator                |                   |

@@ -268,6 +268,53 @@ def get_direction() -> str:
             return directions[user_choice]
 
 
+def get_attack(character: dict) -> int:
+    """
+    Print a numbered list of available attack options.
+
+    :param character:
+    :precondition:
+    :postcondition:
+    :return:
+    """
+    character_items = character.get("Items", [])
+    character_insects = character.get("Beneficial Insects", [])
+    menu = {1: character}
+
+    if len(character_items) > 0:
+        for menu_number, item in enumerate(character_items, len(menu) + 1):
+            menu[menu_number] = item
+
+    if len(character_insects) > 0:
+        for menu_number, item in enumerate(character_insects, len(menu) + 1):
+            menu[menu_number] = item
+
+    error_message = f"Please enter an integer from 1 to {len(menu)}."
+    prompt = "\nEnter a menu number: "
+
+    print("\nChoose attack!\n")
+    for menu_number, option in menu.items():
+        if menu_number == 1:
+            print(f"\t{menu_number}. Use Fists")
+            continue
+        print(f"\t{menu_number}. {option["Name"]} Attack")
+
+    print(menu)
+
+    while True:
+        user_choice = get_input_and_convert(error_message, prompt)
+        print()
+
+        if user_choice not in menu.keys():
+            print(f"That is not a valid menu option. Please enter an integer from 1 to {len(menu)}.")
+        if user_choice == 1:
+            print(f"Use fists! {character["Attack"]}*{character["Level"]}")
+            return character["Attack"] * character["Level"]
+        else:
+            print(f"You chose {user_choice}! {menu[user_choice]["Attack"]}*{character["Level"]}")
+            return menu[user_choice]["Attack"] * character["Level"]
+
+
 def get_input_and_convert(error_message: str, prompt: str = "Enter input: ") -> int:
     """
     Get user input and convert to an integer.
@@ -527,36 +574,97 @@ def fight_ant(character: dict, ant: dict):
 
     :param character:
     :param ant:
+    :precondition:
+    :postcondition:
     :return:
     """
     colours = ansi_colours()
-    ant_type = {ant["Name"]}
+    ant_type = ant.get("Name", "Farmer Ant")
 
     print(f"{colours["yellow"]}=== FIGHT! ==={colours["end"]}")
     print(f"The {colours["red"]}{ant_type}{colours["end"]} notices your presence and scurries towards you for"
-          f"inspection.\n")
+          f" inspection.\n")
     print(f"'Hey! You're not supposed to be here!', the {ant_type} yelps. 'This is a legitimate operation! Leave us"
           f" alone!'")
 
     while is_alive(character) and is_alive(ant):
-        # get_attack(character): 1. Use Item 2. Use Fists 3. Use Beneficial Insect
-        #   show what's available for the character
-        #   get_input_and_convert()
-        #   if item or fists, multiply by level
-        # attack(ant, get_attack(character))
+        print(f"get_attack returned: {get_attack(character)}")
+        attack_target(ant, get_attack(character))
         if not is_alive(ant):
             break
-        # attack_dialogue(ant)
+        print(ant_attack_dialogue(ant))
         if ant_type == "Farmer Ant":
+            print("The Farmer Ant cowers and runs away!")
             break
-        # choose who the ant is attacking
-        # attack(character or insect, ant["Attack"])
+        attack_target(choose_target(character), ant["Attack"])
 
     # BATTLE OVER
     if not is_alive(character):
         return
-    # collect_xp(character)
+    # collect_xp(character, ant_type)
     #   return
+
+
+def choose_target(character: dict) -> dict:
+    """
+    Choose a random target between the character and any beneficial insects with the character.
+
+    :param character: a dictionary with key 'Beneficial Insects' set to a list
+    :precondition: character must be a dictionary with key 'Beneficial Insects' set to a list
+    :postcondition: randomly select a target between the character and any beneficial insects with the character
+    :return: a character or beneficial insect, as a dictionary
+    """
+    insects = character.get("Beneficial Insects", [])
+    target_options = [insect for insect in insects]
+    target_options.append(character)
+
+    return random.choice(target_options)
+
+
+def ant_attack_dialogue(ant: dict) -> str:
+    """
+    Choose an attack dialogue based on the type of ant.
+
+    :param ant: a dictionary with key 'Name'
+    :precondition: ant must be a dictionary with key 'Name'
+    :postcondition: select a string of dialogue based on the type of the ant
+    :return: a string of dialogue based on the type of the ant
+    """
+    ant_type = ant.get(ant["Name"])
+    farmer_ant_dialogue = [
+        "I'm just a farmer, I didn't sign up for this!",
+        "I'm telling! Mom!!",
+        "My precious honeydew! My sweet, sweet aphid poop!"
+    ]
+    soldier_ant_dialogue = [
+        "I'm doing my part!",
+        "Back off! Get your own aphid poop!",
+        "This is why I joined the army!"
+    ]
+    queens_guard_ant_dialogue = [
+        "The Queen must be protected at all costs.",
+        "For the Queen!",
+        "Long live the Queen!"
+    ]
+
+    if ant_type == "Soldier Ant":
+        return random.choice(soldier_ant_dialogue)
+    if ant_type == "Queen's Guard Ant":
+        return random.choice(queens_guard_ant_dialogue)
+    return random.choice(farmer_ant_dialogue)
+
+
+def attack_target(target: dict, attack: int):
+    """
+    Reduce the HP of the target by the attack value.
+
+    :param target: a dictionary with key 'HP' set to an integer value
+    :param attack: an integer
+    :precondition: target must be a dictionary with key 'HP' set to an integer value
+    :precondition: attack must be an integer
+    :postcondition: reduce the value of target key 'HP' by the attack value
+    """
+    target["HP"] -= attack
 
 
 def destroy_aphids(character: dict):
