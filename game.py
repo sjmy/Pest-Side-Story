@@ -8,239 +8,11 @@ with a cat. If the character loses the guessing game, they lose 1 HP.
 """
 
 from colours import ansi_colours
+from board import make_board, print_board, describe_current_location, validate_move, check_if_goal_attained
+from character import (make_character, print_status, move_character, character_has_levelled, level_up_character,
+                       collect_xp, choose_target)
+from text import ant_attack_dialogue, aphid_encounter_text, aphid_death_verb
 import random
-
-
-def make_board(rows: int, columns: int) -> dict:
-    """
-    Create a 2D game board that is rows X columns where each coordinate contains a room description.
-
-    :param rows: a positive, non-zero integer
-    :param columns: a positive, non-zero integer
-    :precondition: rows and columns must be positive and non-zero integers
-    :postcondition: pair each coordinate with a random room description from room_descriptions, add row and column
-                    amounts to board
-    :raises ValueError: if rows is not a positive, non-zero integer
-    :raises ValueError: if columns is not a positive, non-zero integer
-    :return: a dictionary with a key 'Row' set to rows, a key 'Columns' set to columns, and all other keys are tuples
-             with the board coordinate and the corresponding value is the room description as a string
-
-    >>> gameboard = make_board(2, 2)
-    >>> type(gameboard[(0, 0)]), type(gameboard["Rows"]), type(gameboard["Columns"])
-    (<class 'str'>, <class 'int'>, <class 'int'>)
-    >>> len(gameboard)
-    6
-    """
-    board = {}
-    room_descriptions = [
-        "You're in a small underground parking garage.",
-        "This room is full of well-cared for houseplants.",
-        "You're in a lush forested room. The air smells delicious.",
-        "A cool breeze wafts through an open window on your right.",
-        "You find yourself in a convenience store.",
-        "You're in an empty classroom.",
-        "You're standing in a very quiet library. The room is tiny, but the ceiling is at least a few stories high.",
-        "You're in a display bedroom at a furniture store. The bed looks really comfortable.",
-        "A shag-carpeted conversation pit occupies the centre of this dimly lit living room.",
-        "You're inside a humid greenhouse full of exotic tropical plants."]
-
-    if type(rows) is not int or rows <= 0:
-        raise ValueError("Rows must be a positive, non-zero integer.")
-
-    if type(columns) is not int or columns <= 0:
-        raise ValueError("Columns must be a positive, non-zero integer.")
-
-    board["Rows"] = rows
-    board["Columns"] = columns
-
-    for row in range(rows):
-        for col in range(columns):
-            board[(row, col)] = random.choice(room_descriptions)
-
-    return board
-
-
-def make_character(name: str) -> dict:
-    """
-    Create a new character with a name, starting location coordinates, level, HP, max HP, XP, attack, items,
-    and beneficial insects.
-
-    :param name: a string
-    :precondition: name must be a string
-    :postcondition: create a new character with a name starting location coordinates, level, HP, max HP, XP, attack,
-                    items, and beneficial insects
-    :return: a dictionary with a key 'Name' set to the name parameter, keys 'X-coordinate' and 'Y-coordinate' each set
-             to 0, a key 'HP' set to 10, a key 'Max HP' set to 10, a key 'XP' set to 0, a key 'Attack' set to 1, a key
-             'Items' set to an empty list, and a key 'Beneficial Insects' set to an empty list.
-
-    >>> player = make_character("Monty")
-    >>> player["X-coordinate"], player["Y-coordinate"]
-    (0, 0)
-
-    >>> player["Level"], player["HP"], player["Max HP"], player["XP"], player["Attack"]
-    (1, 10, 10, 0, 1)
-
-    >>> player["Name"], type(player["Items"]), type(player["Beneficial Insects"])
-    ('Monty', <class 'list'>, <class 'list'>)
-    """
-    return {"Name": name, "X-coordinate": 0, "Y-coordinate": 0, "Level": 1, "HP": 10, "Max HP": 10,
-            "XP": 0, "Attack": 1, "Items": [], "Beneficial Insects": []}
-
-
-def print_board(board: dict, character: dict):
-    """
-    Print the board to the screen.
-
-    :param board:
-    :param character:
-    :raises ValueError: if character is missing key 'X-coordinate' or 'Y-coordinate'
-    :raises ValueError: if board is missing key 'Rows'
-    :raises ValueError: if board is missing key 'Columns'
-    :return:
-    """
-    try:
-        character_position = character["X-coordinate"], character["Y-coordinate"]
-    except KeyError:
-        raise ValueError("Parameter character is missing key 'X-coordinate' or 'Y-coordinate'.")
-
-    try:
-        board["Rows"]
-    except KeyError:
-        raise ValueError("Parameter board is missing key 'Rows'.")
-
-    try:
-        columns = board["Columns"]
-    except KeyError:
-        raise ValueError("Parameter board is missing key 'Columns'.")
-
-    print("+", end="")
-    for square in range(columns):
-        print("-", end="")
-    print("+")
-
-    for key in board.keys():
-        if key == "Rows" or key == "Columns":
-            continue
-
-        row, col = key[0], key[1]
-
-        if col == 0:
-            print("|", end="")
-
-        if (row, col) == character_position:
-            print(character["Name"][0], end="")
-            continue
-
-        print(" ", end="")
-
-        if col == columns - 1:
-            print("|")
-
-    print("+", end="")
-    for square in range(columns):
-        print("-", end="")
-    print("+")
-
-
-def print_status(character: dict):
-    """
-
-    :param character:
-    :raises ValueError:
-    :raises ValueError:
-    :raises ValueError:
-    :raises ValueError:
-    :raises ValueError:
-    :raises ValueError:
-    :raises ValueError:
-    :return:
-    """
-    try:
-        name = character["Name"]
-    except KeyError:
-        raise ValueError("Parameter character missing key 'Name'.")
-
-    try:
-        level = character["Level"]
-    except KeyError:
-        raise ValueError("Parameter character missing key 'Level'.")
-
-    try:
-        hp = character["HP"]
-    except KeyError:
-        raise ValueError("Parameter character missing key 'HP'.")
-
-    try:
-        max_hp = character["Max HP"]
-    except KeyError:
-        raise ValueError("Parameter character missing key 'Max HP'.")
-
-    try:
-        xp = character["XP"]
-    except KeyError:
-        raise ValueError("Parameter character missing key 'XP'.")
-
-    try:
-        items = character["Items"]
-    except KeyError:
-        raise ValueError("Parameter character missing key 'Items'.")
-
-    try:
-        insect_friends = character["Beneficial Insects"]
-    except KeyError:
-        raise ValueError("Parameter character missing key 'Beneficial Insects'.")
-
-    print(name)
-    print(f"Level {level} | HP: {hp}/{max_hp} | XP: {xp}", end=" ")
-
-    if character["Level"] == 1:
-        print(f"({10 - xp} XP to next level)")
-    elif character["Level"] == 2:
-        print(f"({25 - xp} XP to next level)")
-    else:
-        print(f"Max level!")
-
-    if len(items) > 0:
-        print(f"\nItems:")
-    for item in items:
-        print(f"{item["Name"]} | Attack: {item["Attack"]}")
-
-    if len(insect_friends) > 0:
-        print(f"\nBeneficial Insect Friends:")
-    for friend in insect_friends:
-        print(f"{friend["Name"]} | HP: {friend["HP"]}/{friend["HP"]} | Attack: {friend["Attack"]}")
-
-
-def describe_current_location(board: dict, character: dict):
-    """
-    Use the character's X and Y coordinates to retrieve and print the description about that location on the board.
-
-    :param board: a dictionary where each key is a tuple with two integer coordinates and each value is the room
-                  description as a string
-    :param character: a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when combined into a
-                      tuple represent a location that exists in board
-    :precondition: board must be a dictionary where each key is a tuple with two integer coordinates and each value is
-                   the room description as a string
-    :precondition: character must be a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when
-                   combined into a tuple represent a location that exists in board
-    :postcondition: the room description associated with the character's location will be printed
-    :raises ValueError: if the coordinate does not exist on the board
-
-    >>> gameboard = {(0, 0): "An empty room.", (0, 1): "A different empty room."}
-    >>> player = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 5}
-    >>> describe_current_location(gameboard, player)
-    An empty room.
-
-    >>> player = {"X-coordinate": 0, "Y-coordinate": 1, "Current HP": 5}
-    >>> describe_current_location(gameboard, player)
-    A different empty room.
-    """
-    try:
-        description = board[(character["X-coordinate"], character["Y-coordinate"])]
-    except KeyError:
-        raise ValueError("That coordinate does not exist on the board.")
-    else:
-        print(description)
 
 
 def get_direction() -> str:
@@ -305,7 +77,7 @@ def get_attack(character: dict) -> int:
 
         if user_choice not in menu.keys():
             print(f"\tThat is not a valid menu option. Please enter an integer from 1 to {len(menu)}.")
-        if user_choice == 1:
+        elif user_choice == 1:
             print(f"\tUse fists! ", end="")
             return character["Attack"] * character["Level"]
         else:
@@ -332,192 +104,16 @@ def get_input_and_convert(error_message: str, prompt: str = "Enter input: ") -> 
             return user_input
 
 
-def validate_move(board: dict, character: dict, direction: str) -> bool:
-    """
-    Determine where the player is on the board and whether they can travel in their desired direction without going off
-    the board.
-
-    :param board: a dictionary where each key is a tuple with two integer coordinates and each value is the room
-                  description as a string
-    :param character: a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when combined into a
-                      tuple represent a location that exists in board
-    :param direction: a string containing a cardinal direction in title case
-    :precondition: board must be a dictionary where each key is a tuple with two integer coordinates and each value is
-                   the room description as a string
-    :precondition: character must be a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when
-                   combined into a tuple represent a location that exists in board
-    :precondition: direction must be a string containing a cardinal direction in title case
-    :postcondition: determine whether the character can move in the requested direction on the board
-    :return: whether the character can move in the requested direction on the board, as a boolean
-
-    >>> gameboard = {(0, 0): "Room A", (0, 1): "Room B", (1, 0): "Room C", (1, 1): "Room D"}
-    >>> player = {"X-coordinate": 0, "Y-coordinate": 0}
-    >>> move = "South"
-    >>> validate_move(gameboard, player, move)
-    True
-
-    >>> move = "North"
-    >>> validate_move(gameboard, player, move)
-    False
-    """
-    x_coordinate = character["X-coordinate"]
-    y_coordinate = character["Y-coordinate"]
-
-    if direction == "North":
-        user_location = (x_coordinate - 1, y_coordinate)
-    elif direction == "South":
-        user_location = (x_coordinate + 1, y_coordinate)
-    elif direction == "East":
-        user_location = (x_coordinate, y_coordinate + 1)
-    elif direction == "West":
-        user_location = (x_coordinate, y_coordinate - 1)
-    else:
-        return False
-
-    if user_location in board.keys():
-        return True
-    return False
-
-
-def move_character(character: dict, direction: str):
-    """
-    Update the character's X or Y coordinate based on the direction.
-
-    :param character: a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when combined into a
-                      tuple represent a location that exists in board
-    :param direction: a string containing a cardinal direction in title case
-    :precondition: character must be a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when
-                   combined into a tuple represent a location that exists in board
-    :precondition: direction must be a string containing a cardinal direction in title case
-    :postcondition: update the character's 'X-coordinate' or 'Y-coordinate' key based on the direction
-    :raises ValueError: if direction is not 'North', 'South', 'East', or 'West'
-
-    >>> player = {"X-coordinate": 0, "Y-coordinate": 0}
-    >>> move = "South"
-    >>> move_character(player, move)
-    >>> player
-    {'X-coordinate': 1, 'Y-coordinate': 0}
-
-    >>> move = "East"
-    >>> move_character(player, move)
-    >>> player
-    {'X-coordinate': 1, 'Y-coordinate': 1}
-    """
-    if direction == "North":
-        character["X-coordinate"] -= 1
-    elif direction == "South":
-        character["X-coordinate"] += 1
-    elif direction == "East":
-        character["Y-coordinate"] += 1
-    elif direction == "West":
-        character["Y-coordinate"] -= 1
-    else:
-        raise ValueError("The direction parameter must be 'North', 'South', 'East', or 'West'.")
-
-
-def character_has_levelled(character: dict) -> bool:
-    """
-    Check if the character has enough XP to level up.
-
-    :param character: a dictionary containing the key 'XP' set to an integer
-    :precondition: character must be a dictionary containing the key 'XP' set to an integer
-    :postcondition: determine if the character has enough XP to level up
-    :return: whether the character has enough experience to level up, as a boolean
-
-    >>> player = {"Name": "Monty", "Level": 1, "XP": 9}
-    >>> character_has_levelled(player)
-    False
-
-    >>> player["XP"] += 1
-    >>> character_has_levelled(player)
-    True
-    """
-    level_two_threshold = 10
-    level_three_threshold = 25
-    current_level = character["Level"]
-    current_xp = character["XP"]
-
-    if current_level == 1:
-        if current_xp >= level_two_threshold:
-            return True
-
-    if current_level == 2:
-        if current_xp >= level_three_threshold:
-            return True
-    return False
-
-
-def level_up_character(character: dict):
-    """
-    Increase the character level by one.
-
-    :param character: a dictionary containing the key 'Level' set to an integer
-    :precondition: character must be a dictionary containing the key 'Level' set to an integer
-    :postcondition: increase character level by one
-
-    >>> player = {"Name": "Monty", "Level": 1}
-    >>> level_up_character(player)
-    Level up! You are now level 2!
-    >>> player["Level"]
-    2
-    """
-    character["Level"] += 1
-    print(f"Level up! You are now level {character["Level"]}!")
-
-
-def collect_xp(character: dict, creature: dict):
-    """
-    Increase the character's XP by half the enemy's attack value plus 1.
-
-    :param character: a dictionary with key 'XP' set to an integer
-    :param creature: a dictionary with key 'Attack' set to an integer
-    :precondition: character must be a dictionary with keys 'Level' and 'XP' set to integers
-    :precondition: creature must be a dictionary with key 'Attack' set to an integer
-    :postcondition: increase the character's XP by half the enemy's attack value plus 1
-    """
-    colours = ansi_colours()
-    xp = creature["Attack"] // 2 + 1
-    character["XP"] += xp
-    print(f"\t{colours["blue"]}{character["Name"]}{colours["end"]} gains {xp} XP.")
-
-
-def check_if_goal_attained(rows: int, columns: int, character: dict) -> bool:
-    """
-    Check if the character has reached the bottom right of the board.
-
-    :param rows: a positive, non-zero integer
-    :param columns: a positive, non-zero integer
-    :param character: a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when combined into a
-                      tuple represent a location that exists in board
-    :precondition: rows and columns must be positive and non-zero integers
-    :precondition: character must be a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when
-                   combined into a tuple represent a location that exists in board
-    :postcondition: check whether the character has reached the bottom right corner of the board
-    :return: whether the character has reached the bottom right corner of the board, as a boolean
-
-    >>> board_rows = 5
-    >>> board_columns = 5
-    >>> player = {"X-coordinate": 3, "Y-coordinate": 4}
-    >>> check_if_goal_attained(board_rows, board_columns, player)
-    False
-
-    >>> player = {"X-coordinate": 4, "Y-coordinate": 4}
-    >>> check_if_goal_attained(board_rows, board_columns, player)
-    True
-    """
-    return (character["X-coordinate"], character["Y-coordinate"]) == (rows - 1, columns - 1)
-
-
 def there_are_aphids() -> bool:
     """
     Check for aphids.
 
-    There is a 50% chance of encountering aphids.
+    There is a 33% chance of encountering aphids.
 
-    :postcondition: ensure that aphids are encountered 50% of the time
+    :postcondition: ensure that aphids are encountered 33% of the time
     :return: whether aphids have been encountered, as a boolean
     """
-    return random.randint(1, 2) == 1
+    return random.randint(1, 3) == 1
 
 
 def there_are_ants() -> bool:
@@ -526,7 +122,7 @@ def there_are_ants() -> bool:
 
     There is a 50% chance of encountering ants.
 
-    :postcondition: ensure that ants are encountered 33% of the time
+    :postcondition: ensure that ants are encountered 50% of the time
     :return: whether ants have been encountered, as a boolean
     """
     return random.randint(1, 2) == 1
@@ -622,55 +218,6 @@ def fight_ant(character: dict, ant: dict):
     collect_xp(character, ant)
 
 
-def choose_target(character: dict) -> dict:
-    """
-    Choose a random target between the character and any beneficial insects with the character.
-
-    :param character: a dictionary with key 'Beneficial Insects' set to a list
-    :precondition: character must be a dictionary with key 'Beneficial Insects' set to a list
-    :postcondition: randomly select a target between the character and any beneficial insects with the character
-    :return: a character or beneficial insect, as a dictionary
-    """
-    insects = character.get("Beneficial Insects", [])
-    target_options = [insect for insect in insects]
-    target_options.append(character)
-
-    return random.choice(target_options)
-
-
-def ant_attack_dialogue(ant: dict) -> str:
-    """
-    Choose an attack dialogue based on the type of ant.
-
-    :param ant: a dictionary with key 'Name'
-    :precondition: ant must be a dictionary with key 'Name'
-    :postcondition: select a string of dialogue based on the type of the ant
-    :return: a string of dialogue based on the type of the ant
-    """
-    ant_type = ant.get("Name")
-    farmer_ant_dialogue = [
-        "\t\"I'm just a farmer, I didn't sign up for this!\"",
-        "\t\"I'm telling! Mom!!\"",
-        "\t\"My precious honeydew! My sweet, sweet aphid poop!\""
-    ]
-    soldier_ant_dialogue = [
-        "\t\"I'm doing my part!\"",
-        "\t\"Back off! Get your own aphid poop!\"",
-        "\t\"This is why I joined the army!\""
-    ]
-    queens_guard_ant_dialogue = [
-        "\t\"The Queen must be protected at all costs.\"",
-        "\t\"For the Queen!\"",
-        "\t\"Long live the Queen!\""
-    ]
-
-    if ant_type == "Soldier Ant":
-        return random.choice(soldier_ant_dialogue)
-    if ant_type == "Queen's Guard Ant":
-        return random.choice(queens_guard_ant_dialogue)
-    return random.choice(farmer_ant_dialogue)
-
-
 def attack_target(target: dict, attack: int):
     """
     Reduce the HP of the target by the attack value.
@@ -687,7 +234,7 @@ def attack_target(target: dict, attack: int):
 
     if target["Name"] not in ["Aphid", "Farmer Ant", "Soldier Ant", "Queen's Guard Ant"]:
         attack_colour = colours["blue"]
-    print(f"{attack_colour}{target["Name"]}{colours["end"]} loses {attack} HP.")
+    print(f"\t{attack_colour}{target["Name"]}{colours["end"]} loses {attack} HP.")
 
 
 def make_aphid() -> dict:
@@ -712,22 +259,18 @@ def destroy_aphids(character: dict):
     :postcondition: choose a random number of aphids between 1 and 4 inclusive, describe their deaths, and collect xp
     """
     colours = ansi_colours()
-    aphids = [make_aphid() for _ in range(random.randint(2, 4))]
-    attack_options = [insect for insect in character["Beneficial Insects"]]
-    attack_options.append(character)
+    aphids = [make_aphid() for _ in range(random.randint(2, 3))]
+    attacker = choose_target(character)
     fight_round = 1
-    adjectives = ["kills", "slays", "murders", "destroys", "slaughters", "butchers", "crushes", "pulverizes", "smashes",
-                  "smushes", "squishes", "obliterates"]
 
     print(f"\n\t{colours["yellow"]}=== FIGHT! ==={colours["end"]}")
-    print(f"\tThe {colours["red"]}Aphids{colours["end"]} sit there like idiots, completely unaware of their "
-          f"surroundings.")
+    print(aphid_encounter_text())
 
     for aphid in aphids:
         print(f"\n\t{colours["yellow"]}ROUND {fight_round}{colours["end"]}")
-        attack_target(aphid, get_attack(character))
-        print(f"\t{colours["blue"]}{random.choice(attack_options)["Name"]}{colours["end"]} {random.choice(adjectives)} "
-              f"an {colours["red"]}{aphid["Name"]}{colours["end"]}.")
+        attack_target(aphid, attacker["Attack"] * character["Level"])
+        print(f"\t{colours["blue"]}{attacker["Name"]}{colours["end"]} {aphid_death_verb()} an "
+              f"{colours["red"]}{aphid["Name"]}{colours["end"]}.")
         fight_round += 1
         collect_xp(character, aphid)
 
