@@ -478,7 +478,7 @@ def collect_xp(character: dict, creature: dict):
     colours = ansi_colours()
     xp = creature["Attack"] // 2 + 1
     character["XP"] += xp
-    print(f"{colours["blue"]}{character["Name"]}{colours["end"]} gains {xp} XP.")
+    print(f"\t{colours["blue"]}{character["Name"]}{colours["end"]} gains {xp} XP.")
 
 
 def check_if_goal_attained(rows: int, columns: int, character: dict) -> bool:
@@ -685,7 +685,7 @@ def attack_target(target: dict, attack: int):
     attack_colour = colours["red"]
     target["HP"] -= attack
 
-    if target["Name"] not in ["Farmer Ant", "Soldier Ant", "Queen's Guard Ant"]:
+    if target["Name"] not in ["Aphid", "Farmer Ant", "Soldier Ant", "Queen's Guard Ant"]:
         attack_colour = colours["blue"]
     print(f"{attack_colour}{target["Name"]}{colours["end"]} loses {attack} HP.")
 
@@ -694,10 +694,12 @@ def make_aphid() -> dict:
     """
     Make an aphid.
 
-    :postcondition: create a dictionary with key 'Name' set to 'Aphid' and key 'Attack' set to 0
-    :return: a dictionary with key 'Name' set to 'Aphid' and key 'Attack' set to 0
+    :postcondition: create a dictionary with key 'Name' set to 'Aphid', key 'HP' set to 1, key 'Max HP' set to 1, and
+                    key 'Attack' set to 0
+    :return: a dictionary with key 'Name' set to 'Aphid', key 'HP' set to 1, key 'Max HP' set to 1, and
+             key 'Attack' set to 0
     """
-    return {"Name": "Aphid", "Attack": 0}
+    return {"Name": "Aphid", "HP": 1, "Max HP": 1, "Attack": 0}
 
 
 def destroy_aphids(character: dict):
@@ -713,13 +715,23 @@ def destroy_aphids(character: dict):
     aphids = [make_aphid() for _ in range(random.randint(2, 4))]
     attack_options = [insect for insect in character["Beneficial Insects"]]
     attack_options.append(character)
+    fight_round = 1
     adjectives = ["kills", "slays", "murders", "destroys", "slaughters", "butchers", "crushes", "pulverizes", "smashes",
                   "smushes", "squishes", "obliterates"]
 
+    print(f"\n\t{colours["yellow"]}=== FIGHT! ==={colours["end"]}")
+    print(f"\tThe {colours["red"]}Aphids{colours["end"]} sit there like idiots, completely unaware of their "
+          f"surroundings.")
+
     for aphid in aphids:
-        print(f"{random.choice(attack_options)["Name"]} {random.choice(adjectives)} an "
-              f"{colours["red"]}{aphid["Name"]}{colours["end"]}.")
+        print(f"\n\t{colours["yellow"]}ROUND {fight_round}{colours["end"]}")
+        attack_target(aphid, get_attack(character))
+        print(f"\t{colours["blue"]}{random.choice(attack_options)["Name"]}{colours["end"]} {random.choice(adjectives)} "
+              f"an {colours["red"]}{aphid["Name"]}{colours["end"]}.")
+        fight_round += 1
         collect_xp(character, aphid)
+
+    print(f"\tThe {colours["red"]}Aphids{colours["end"]} are dead!")
 
 
 def make_insect(character: dict) -> dict:
