@@ -478,7 +478,7 @@ def collect_xp(character: dict, creature: dict):
     colours = ansi_colours()
     xp = creature["Attack"] // 2 + 1
     character["XP"] += xp
-    print(f"\n{colours["blue"]}{character["Name"]}{colours["end"]} gains {xp} XP.")
+    print(f"{colours["blue"]}{character["Name"]}{colours["end"]} gains {xp} XP.")
 
 
 def check_if_goal_attained(rows: int, columns: int, character: dict) -> bool:
@@ -508,7 +508,7 @@ def check_if_goal_attained(rows: int, columns: int, character: dict) -> bool:
     return (character["X-coordinate"], character["Y-coordinate"]) == (rows - 1, columns - 1)
 
 
-def aphids() -> bool:
+def there_are_aphids() -> bool:
     """
     Check for aphids.
 
@@ -520,7 +520,7 @@ def aphids() -> bool:
     return random.randint(1, 2) == 1
 
 
-def ants() -> bool:
+def there_are_ants() -> bool:
     """
     Check for ants.
 
@@ -532,7 +532,7 @@ def ants() -> bool:
     return random.randint(1, 2) == 1
 
 
-def beneficial_insects() -> bool:
+def there_are_beneficial_insects() -> bool:
     """
     Check for beneficial insects.
 
@@ -544,9 +544,9 @@ def beneficial_insects() -> bool:
     return random.randint(1, 3) == 1
 
 
-def get_ant(character: dict) -> dict:
+def make_ant(character: dict) -> dict:
     """
-    Get an ant based on the character's level.
+    Make an ant based on the character's level.
 
     :param character: a dictionary with the key 'Level' set to an integer
     :precondition: character must be a dictionary with the key 'Level' set to an integer
@@ -555,11 +555,11 @@ def get_ant(character: dict) -> dict:
              character level
 
     >>> test_character = {"Level": 1}
-    >>> get_ant(test_character)
+    >>> make_ant(test_character)
     {'Name': 'Farmer Ant', 'HP': 4, 'Max HP': 4, 'Attack': 1}
 
     >>> test_character["Level"] = 2
-    >>> get_ant(test_character)
+    >>> make_ant(test_character)
     {'Name': 'Soldier Ant', 'HP': 7, 'Max HP': 7, 'Attack': 2}
     """
     ant = {"Name": "Farmer Ant", "HP": 4, "Max HP": 4, "Attack": 2}
@@ -600,18 +600,18 @@ def fight_ant(character: dict, ant: dict):
     print(f"\tThe {colours["red"]}{ant_type}{colours["end"]} notices your presence and scurries towards you for"
           f" inspection.\n")
     print(f"\t\"Hey! You're not supposed to be here!\", the {colours["red"]}{ant_type}{colours["end"]} yelps. \"This is"
-          f" a legitimate operation! Leave us alone!\"\n")
+          f" a legitimate operation! Leave us alone!\"")
 
     while is_alive(character) and is_alive(ant):
-        print(f"\t{colours["yellow"]}ROUND {fight_round}{colours["end"]}")
+        print(f"\n\t{colours["yellow"]}ROUND {fight_round}{colours["end"]}")
         attack_target(ant, get_attack(character))
         if not is_alive(ant):
             break
         print(ant_attack_dialogue(ant), end="")
         if ant_type == "Farmer Ant":
-            print(f" The {colours["red"]}{ant_type}{colours["end"]} cowers and runs away.")
+            print(f" The {colours["red"]}{ant_type}{colours["end"]} cowers and runs away.\n")
             break
-        print(f"\n\nThe {colours["red"]}{ant_type}{colours["end"]} attacks!")
+        print(f"\n\tThe {colours["red"]}{ant_type}{colours["end"]} attacks! ", end="")
         attack_target(choose_target(character), ant["Attack"])
         fight_round += 1
 
@@ -647,7 +647,7 @@ def ant_attack_dialogue(ant: dict) -> str:
     :postcondition: select a string of dialogue based on the type of the ant
     :return: a string of dialogue based on the type of the ant
     """
-    ant_type = ant.get(ant["Name"])
+    ant_type = ant.get("Name")
     farmer_ant_dialogue = [
         "\t\"I'm just a farmer, I didn't sign up for this!\"",
         "\t\"I'm telling! Mom!!\"",
@@ -682,25 +682,49 @@ def attack_target(target: dict, attack: int):
     :postcondition: reduce the value of target key 'HP' by the attack value
     """
     colours = ansi_colours()
+    attack_colour = colours["red"]
     target["HP"] -= attack
-    print(f"{colours["red"]}{target["Name"]}{colours["end"]} loses {attack} HP.")
+
+    if target["Name"] not in ["Farmer Ant", "Soldier Ant", "Queen's Guard Ant"]:
+        attack_colour = colours["blue"]
+    print(f"{attack_colour}{target["Name"]}{colours["end"]} loses {attack} HP.")
+
+
+def make_aphid() -> dict:
+    """
+    Make an aphid.
+
+    :postcondition: create a dictionary with key 'Name' set to 'Aphid' and key 'Attack' set to 0
+    :return: a dictionary with key 'Name' set to 'Aphid' and key 'Attack' set to 0
+    """
+    return {"Name": "Aphid", "Attack": 0}
 
 
 def destroy_aphids(character: dict):
     """
     Destroy aphids.
 
-    :param character:
-    :precondition:
-    :postcondition:
-    :return:
+    :param character: a dictionary with key 'Level' set to an integer and key 'Beneficial Insects' set to a list
+    :precondition: character must be a dictionary with key 'Level' set to an integer and key 'Beneficial Insects' set to
+                   a list
+    :postcondition: choose a random number of aphids between 1 and 4 inclusive, describe their deaths, and collect xp
     """
-    pass
+    colours = ansi_colours()
+    aphids = [make_aphid() for _ in range(random.randint(2, 4))]
+    attack_options = [insect for insect in character["Beneficial Insects"]]
+    attack_options.append(character)
+    adjectives = ["kills", "slays", "murders", "destroys", "slaughters", "butchers", "crushes", "pulverizes", "smashes",
+                  "smushes", "squishes", "obliterates"]
+
+    for aphid in aphids:
+        print(f"{random.choice(attack_options)["Name"]} {random.choice(adjectives)} an "
+              f"{colours["red"]}{aphid["Name"]}{colours["end"]}.")
+        collect_xp(character, aphid)
 
 
-def get_insect(character: dict) -> dict:
+def make_insect(character: dict) -> dict:
     """
-    Get an insect based on the character's level.
+    Make an insect based on the character's level.
 
     :param character: a dictionary with the key 'Level' set to an integer
     :precondition: character must be a dictionary with the key 'Level' set to an integer
@@ -709,11 +733,11 @@ def get_insect(character: dict) -> dict:
              level
 
     >>> test_character = {"Level": 1}
-    >>> get_insect(test_character)
+    >>> make_insect(test_character)
     {'Name': 'Ladybug', 'HP': 10, 'Max HP': 10, 'Attack': 2}
 
     >>> test_character["Level"] = 3
-    >>> get_insect(test_character)
+    >>> make_insect(test_character)
     {'Name': 'Dragonfly', 'HP': 20, 'Max HP': 20, 'Attack': 7}
     """
     insect = {"Name": "Ladybug", "HP": 10, "Max HP": 10, "Attack": 2}
@@ -862,19 +886,19 @@ def game():
             if achieved_goal:
                 break
 
-            if aphids():
+            if there_are_aphids():
                 print("Aphids!")
-                if ants():
+                if there_are_ants():
                     print(f"Ant! {character["Name"]} is {character["Level"]}")
-                    ant = get_ant(character)
+                    ant = make_ant(character)
                     fight_ant(character, ant)
                 if not is_alive(character):
                     break
                 print("Destroy aphids!")
                 destroy_aphids(character)
-            elif insect_spot_available(character) and beneficial_insects():
+            elif insect_spot_available(character) and there_are_beneficial_insects():
                 print(f"Insect spot available! Current beneficial insects: {character["Beneficial Insects"]}")
-                insect = get_insect(character)
+                insect = make_insect(character)
                 if answer_insect_riddle(character, insect):
                     print(f"Riddle answered correctly! Add {insect}")
                     add_beneficial_insect(character, insect)
