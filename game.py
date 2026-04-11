@@ -290,28 +290,26 @@ def get_attack(character: dict) -> int:
             menu[menu_number] = item
 
     error_message = f"Please enter an integer from 1 to {len(menu)}."
-    prompt = "\nEnter a menu number: "
+    prompt = "\n\tEnter a menu number: "
 
-    print("\nChoose attack!\n")
+    print("\tChoose attack:\n")
     for menu_number, option in menu.items():
         if menu_number == 1:
-            print(f"\t{menu_number}. Use Fists")
+            print(f"\t\t{menu_number}. Use Fists")
             continue
-        print(f"\t{menu_number}. {option["Name"]} Attack")
-
-    print(menu)
+        print(f"\t\t{menu_number}. {option["Name"]} Attack")
 
     while True:
         user_choice = get_input_and_convert(error_message, prompt)
         print()
 
         if user_choice not in menu.keys():
-            print(f"That is not a valid menu option. Please enter an integer from 1 to {len(menu)}.")
+            print(f"\tThat is not a valid menu option. Please enter an integer from 1 to {len(menu)}.")
         if user_choice == 1:
-            print(f"Use fists! {character["Attack"]}*{character["Level"]}")
+            print(f"\tUse fists! ", end="")
             return character["Attack"] * character["Level"]
         else:
-            print(f"You chose {user_choice}! {menu[user_choice]["Attack"]}*{character["Level"]}")
+            print(f"\t{menu[user_choice]["Name"]} Attack! ", end="")
             return menu[user_choice]["Attack"] * character["Level"]
 
 
@@ -467,6 +465,22 @@ def level_up_character(character: dict):
     print(f"Level up! You are now level {character["Level"]}!")
 
 
+def collect_xp(character: dict, creature: dict):
+    """
+    Increase the character's XP by half the enemy's attack value plus 1.
+
+    :param character: a dictionary with key 'XP' set to an integer
+    :param creature: a dictionary with key 'Attack' set to an integer
+    :precondition: character must be a dictionary with keys 'Level' and 'XP' set to integers
+    :precondition: creature must be a dictionary with key 'Attack' set to an integer
+    :postcondition: increase the character's XP by half the enemy's attack value plus 1
+    """
+    colours = ansi_colours()
+    xp = creature["Attack"] // 2 + 1
+    character["XP"] += xp
+    print(f"\n{colours["blue"]}{character["Name"]}{colours["end"]} gains {xp} XP.")
+
+
 def check_if_goal_attained(rows: int, columns: int, character: dict) -> bool:
     """
     Check if the character has reached the bottom right of the board.
@@ -542,25 +556,25 @@ def get_ant(character: dict) -> dict:
 
     >>> test_character = {"Level": 1}
     >>> get_ant(test_character)
-    {'Name': 'Farmer Ant', 'HP': 3, 'Max HP': 3, 'Attack': 1}
+    {'Name': 'Farmer Ant', 'HP': 4, 'Max HP': 4, 'Attack': 1}
 
     >>> test_character["Level"] = 2
     >>> get_ant(test_character)
     {'Name': 'Soldier Ant', 'HP': 7, 'Max HP': 7, 'Attack': 2}
     """
-    ant = {"Name": "Farmer Ant", "HP": 3, "Max HP": 3, "Attack": 1}
+    ant = {"Name": "Farmer Ant", "HP": 4, "Max HP": 4, "Attack": 2}
     character_level = character["Level"]
 
     if character_level == 2:
         ant["Name"] = "Soldier Ant"
         ant["HP"] = 7
         ant["Max HP"] = 7
-        ant["Attack"] = 2
+        ant["Attack"] = 3
     elif character_level > 2:
         ant["Name"] = "Queen's Guard Ant"
         ant["HP"] = 10
         ant["Max HP"] = 10
-        ant["Attack"] = 4
+        ant["Attack"] = 5
     return ant
 
 
@@ -580,29 +594,32 @@ def fight_ant(character: dict, ant: dict):
     """
     colours = ansi_colours()
     ant_type = ant.get("Name", "Farmer Ant")
+    fight_round = 1
 
-    print(f"{colours["yellow"]}=== FIGHT! ==={colours["end"]}")
-    print(f"The {colours["red"]}{ant_type}{colours["end"]} notices your presence and scurries towards you for"
+    print(f"\n\t{colours["yellow"]}=== FIGHT! ==={colours["end"]}")
+    print(f"\tThe {colours["red"]}{ant_type}{colours["end"]} notices your presence and scurries towards you for"
           f" inspection.\n")
-    print(f"'Hey! You're not supposed to be here!', the {ant_type} yelps. 'This is a legitimate operation! Leave us"
-          f" alone!'")
+    print(f"\t\"Hey! You're not supposed to be here!\", the {colours["red"]}{ant_type}{colours["end"]} yelps. \"This is"
+          f" a legitimate operation! Leave us alone!\"\n")
 
     while is_alive(character) and is_alive(ant):
-        print(f"get_attack returned: {get_attack(character)}")
+        print(f"\t{colours["yellow"]}ROUND {fight_round}{colours["end"]}")
         attack_target(ant, get_attack(character))
         if not is_alive(ant):
             break
-        print(ant_attack_dialogue(ant))
+        print(ant_attack_dialogue(ant), end="")
         if ant_type == "Farmer Ant":
-            print("The Farmer Ant cowers and runs away!")
+            print(f" The {colours["red"]}{ant_type}{colours["end"]} cowers and runs away.")
             break
+        print(f"\n\nThe {colours["red"]}{ant_type}{colours["end"]} attacks!")
         attack_target(choose_target(character), ant["Attack"])
+        fight_round += 1
 
-    # BATTLE OVER
+    if ant_type != "Farmer Ant":
+        print(f"\tThe {ant_type} is dead!")
     if not is_alive(character):
         return
-    # collect_xp(character, ant_type)
-    #   return
+    collect_xp(character, ant)
 
 
 def choose_target(character: dict) -> dict:
@@ -632,19 +649,19 @@ def ant_attack_dialogue(ant: dict) -> str:
     """
     ant_type = ant.get(ant["Name"])
     farmer_ant_dialogue = [
-        "I'm just a farmer, I didn't sign up for this!",
-        "I'm telling! Mom!!",
-        "My precious honeydew! My sweet, sweet aphid poop!"
+        "\t\"I'm just a farmer, I didn't sign up for this!\"",
+        "\t\"I'm telling! Mom!!\"",
+        "\t\"My precious honeydew! My sweet, sweet aphid poop!\""
     ]
     soldier_ant_dialogue = [
-        "I'm doing my part!",
-        "Back off! Get your own aphid poop!",
-        "This is why I joined the army!"
+        "\t\"I'm doing my part!\"",
+        "\t\"Back off! Get your own aphid poop!\"",
+        "\t\"This is why I joined the army!\""
     ]
     queens_guard_ant_dialogue = [
-        "The Queen must be protected at all costs.",
-        "For the Queen!",
-        "Long live the Queen!"
+        "\t\"The Queen must be protected at all costs.\"",
+        "\t\"For the Queen!\"",
+        "\t\"Long live the Queen!\""
     ]
 
     if ant_type == "Soldier Ant":
@@ -664,7 +681,9 @@ def attack_target(target: dict, attack: int):
     :precondition: attack must be an integer
     :postcondition: reduce the value of target key 'HP' by the attack value
     """
+    colours = ansi_colours()
     target["HP"] -= attack
+    print(f"{colours["red"]}{target["Name"]}{colours["end"]} loses {attack} HP.")
 
 
 def destroy_aphids(character: dict):
@@ -708,7 +727,7 @@ def get_insect(character: dict) -> dict:
     elif character_level > 2:
         insect["Name"] = "Dragonfly"
         insect["HP"] = 20
-        insect["Max HP"] = 12
+        insect["Max HP"] = 20
         insect["Attack"] = 7
     return insect
 
