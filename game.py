@@ -10,39 +10,35 @@ with a cat. If the character loses the guessing game, they lose 1 HP.
 from colours import ansi_colours
 from board import make_board, print_board, describe_current_location, validate_move, check_if_goal_attained
 from character import (make_character, print_status, move_character, character_has_levelled, level_up_character,
-                       collect_xp, choose_target)
-from text import ant_attack_dialogue, aphid_encounter_text, aphid_death_verb
+                       collect_xp)
+from text import ant_encounter_text, ant_attack_dialogue, aphid_encounter_text, aphid_death_verb
 import random
 
 
-def get_direction() -> str:
+def get_directions_menu() -> tuple[dict, str]:
     """
-    Print a numbered list of cardinal directions and ask the user to enter the direction they wish to travel.
 
-    :postcondition: continually ask the user for a valid integer that exists as a key in directions until one is found
-    :return: the cardinal direction that correlates to user_choice in directions, as a string in title case
+    :return:
     """
-    directions = {1: "North", 2: "South", 3: "East", 4: "West"}
-    error_message = "Please enter an integer from 1 to 4."
-    prompt = "\nEnter a menu number: "
+    directions_menu = {1: "North", 2: "South", 3: "East", 4: "West"}
+    error_message = f"Please enter an integer from 1 to {len(directions_menu)}."
+    return directions_menu, error_message
 
+
+def print_directions_menu(menu: dict):
+    """
+
+    :precondition:
+    :postcondition:
+    :return:
+    """
     print("\nWhere would you like to go?\n")
-    for menu_number, direction in directions.items():
+    for menu_number, direction in menu.items():
         print(f"\t{menu_number}. {direction}")
 
-    while True:
-        user_choice = get_input_and_convert(error_message, prompt)
-        print()
 
-        if user_choice not in directions.keys():
-            print("That is not a valid menu option. Please enter an integer from 1 to 4.")
-        else:
-            return directions[user_choice]
-
-
-def get_attack(character: dict) -> int:
+def get_attack_menu(character: dict) -> tuple[dict, str]:
     """
-    Print a numbered list of available attack options.
 
     :param character:
     :precondition:
@@ -62,8 +58,14 @@ def get_attack(character: dict) -> int:
             menu[menu_number] = item
 
     error_message = f"Please enter an integer from 1 to {len(menu)}."
-    prompt = "\n\tEnter a menu number: "
+    return menu, error_message
 
+
+def print_attack_menu(menu: dict):
+    """
+
+    :return:
+    """
     print("\tChoose attack:\n")
     for menu_number, option in menu.items():
         if menu_number == 1:
@@ -71,37 +73,134 @@ def get_attack(character: dict) -> int:
             continue
         print(f"\t\t{menu_number}. {option["Name"]} Attack")
 
+
+def get_user_choice(menu: dict, error_message: str):
+    """
+
+    :param menu:
+    :param error_message:
+    :return:
+    """
     while True:
-        user_choice = get_input_and_convert(error_message, prompt)
+        user_choice = get_input_and_convert(error_message)
         print()
 
         if user_choice not in menu.keys():
-            print(f"\tThat is not a valid menu option. Please enter an integer from 1 to {len(menu)}.")
-        elif user_choice == 1:
-            print(f"\tUse fists! ", end="")
-            return character["Attack"] * character["Level"]
+            print(f"That is not a valid menu option. Please enter an integer from 1 to {len(menu)}.")
         else:
-            print(f"\t{menu[user_choice]["Name"]} Attack! ", end="")
-            return menu[user_choice]["Attack"] * character["Level"]
+            return menu[user_choice]
 
 
-def get_input_and_convert(error_message: str, prompt: str = "Enter input: ") -> int:
+def get_attack_value(attacker: dict, character: dict) -> int:
+    """
+    Print a numbered list of available attack options.
+
+    :param attacker:
+    :param character:
+    :precondition:
+    :postcondition:
+    :return:
+    """
+    if attacker is character:
+        print(f"\tUse fists! ", end="")
+        return character["Attack"] * character["Level"]
+    else:
+        print(f"\t{attacker["Name"]} Attack! ", end="")
+        return attacker["Attack"] * character["Level"]
+
+
+def get_input_and_convert(error_message: str) -> int:
     """
     Get user input and convert to an integer.
 
     :param error_message: a string containing a relevant error message for the required input
-    :param prompt: a string containing a relevant prompt for the required input, defaults to 'Enter input: '
     :precondition: error_message must be a string
     :postcondition: print the prompt, get the user's input, convert the input to an integer
     :return: user input, as an integer
     """
     while True:
         try:
-            user_input = int(input(prompt))
+            user_input = int(input("\nEnter a menu number: "))
         except ValueError:
             print(f"\n{error_message}")
         else:
             return user_input
+
+
+def fight_ant(character: dict, ant: dict):
+    """
+    Fight the ant.
+
+    If level 1, it’s a Farmer Ant, will run away if threatened.
+    If level 2, it’s a Soldier Ant, will fight. Attack with garden shears, diatomaceous earth, or beneficial insect.
+    If level 3, it’s a Queen's Guard Ant, will fight. Dragonfly will almost kill it.
+
+    :param character:
+    :param ant:
+    :precondition:
+    :postcondition:
+    :return:
+    """
+    colours = ansi_colours()
+    ant_type = ant.get("Name", "Farmer Ant")
+    fight_round = 1
+
+    print(f"\n\t{colours["yellow"]}=== FIGHT! ==={colours["end"]}")
+    ant_encounter_text(ant)
+
+    while is_alive(character) and is_alive(ant):
+        print(f"\n\t{colours["yellow"]}ROUND {fight_round}{colours["end"]}")
+        attack_menu, attack_error_message = get_attack_menu(character)
+        print_attack_menu(attack_menu)
+        attacker = get_user_choice(attack_menu, attack_error_message)
+        attack_value = get_attack_value(attacker, character)
+        attack_target(ant, attack_value)
+        if not is_alive(ant):
+            break
+        ant_attack_dialogue(ant)
+        if ant_type == "Farmer Ant":
+            print(f" The {colours["red"]}{ant_type}{colours["end"]} cowers and runs away.\n")
+            break
+        print(f"\n\tThe {colours["red"]}{ant_type}{colours["end"]} attacks! ", end="")
+        attack_target(attacker, ant["Attack"])
+        fight_round += 1
+
+    if ant_type != "Farmer Ant":
+        print(f"\tThe {ant_type} is dead!")
+    if not is_alive(character):
+        return
+    collect_xp(character, ant)
+
+
+def fight_aphids(character: dict):
+    """
+    Fight aphids.
+
+    :param character: a dictionary with key 'Level' set to an integer and key 'Beneficial Insects' set to a list
+    :precondition: character must be a dictionary with key 'Level' set to an integer and key 'Beneficial Insects' set to
+                   a list
+    :postcondition: choose a random number of aphids between 1 and 4 inclusive, describe their deaths, and collect xp
+    """
+    colours = ansi_colours()
+    aphids = [make_aphid() for _ in range(random.randint(2, 3))]
+    fight_round = 1
+
+    print(f"\n\t{colours["yellow"]}=== FIGHT! ==={colours["end"]}")
+    aphid_encounter_text()
+
+    for aphid in aphids:
+        print(f"\n\t{colours["yellow"]}ROUND {fight_round}{colours["end"]}")
+        attack_menu, attack_error_message = get_attack_menu(character)
+        print_attack_menu(attack_menu)
+        attacker = get_user_choice(attack_menu, attack_error_message)
+        attack_value = get_attack_value(attacker, character)
+        attack_target(aphid, attack_value)
+        print(f"\t{colours["blue"]}{attacker["Name"]}{colours["end"]} {aphid_death_verb()} an "
+              f"{colours["red"]}{aphid["Name"]}{colours["end"]}.")
+        fight_round += 1
+        collect_xp(character, aphid)
+
+    print(f"\tThe {colours["red"]}Aphids{colours["end"]} are dead!")
 
 
 def there_are_aphids() -> bool:
@@ -174,50 +273,6 @@ def make_ant(character: dict) -> dict:
     return ant
 
 
-def fight_ant(character: dict, ant: dict):
-    """
-    Fight the ant.
-
-    If level 1, it’s a Farmer Ant, will run away if threatened.
-    If level 2, it’s a Soldier Ant, will fight. Attack with garden shears, diatomaceous earth, or beneficial insect.
-    If level 3, it’s a Queen's Guard Ant, will fight. Dragonfly will almost kill it.
-
-    :param character:
-    :param ant:
-    :precondition:
-    :postcondition:
-    :return:
-    """
-    colours = ansi_colours()
-    ant_type = ant.get("Name", "Farmer Ant")
-    fight_round = 1
-
-    print(f"\n\t{colours["yellow"]}=== FIGHT! ==={colours["end"]}")
-    print(f"\tThe {colours["red"]}{ant_type}{colours["end"]} notices your presence and scurries towards you for"
-          f" inspection.\n")
-    print(f"\t\"Hey! You're not supposed to be here!\", the {colours["red"]}{ant_type}{colours["end"]} yelps. \"This is"
-          f" a legitimate operation! Leave us alone!\"")
-
-    while is_alive(character) and is_alive(ant):
-        print(f"\n\t{colours["yellow"]}ROUND {fight_round}{colours["end"]}")
-        attack_target(ant, get_attack(character))
-        if not is_alive(ant):
-            break
-        print(ant_attack_dialogue(ant), end="")
-        if ant_type == "Farmer Ant":
-            print(f" The {colours["red"]}{ant_type}{colours["end"]} cowers and runs away.\n")
-            break
-        print(f"\n\tThe {colours["red"]}{ant_type}{colours["end"]} attacks! ", end="")
-        attack_target(choose_target(character), ant["Attack"])
-        fight_round += 1
-
-    if ant_type != "Farmer Ant":
-        print(f"\tThe {ant_type} is dead!")
-    if not is_alive(character):
-        return
-    collect_xp(character, ant)
-
-
 def attack_target(target: dict, attack: int):
     """
     Reduce the HP of the target by the attack value.
@@ -234,7 +289,7 @@ def attack_target(target: dict, attack: int):
 
     if target["Name"] not in ["Aphid", "Farmer Ant", "Soldier Ant", "Queen's Guard Ant"]:
         attack_colour = colours["blue"]
-    print(f"\t{attack_colour}{target["Name"]}{colours["end"]} loses {attack} HP.")
+    print(f"{attack_colour}{target["Name"]}{colours["end"]} loses {attack} HP.")
 
 
 def make_aphid() -> dict:
@@ -247,34 +302,6 @@ def make_aphid() -> dict:
              key 'Attack' set to 0
     """
     return {"Name": "Aphid", "HP": 1, "Max HP": 1, "Attack": 0}
-
-
-def destroy_aphids(character: dict):
-    """
-    Destroy aphids.
-
-    :param character: a dictionary with key 'Level' set to an integer and key 'Beneficial Insects' set to a list
-    :precondition: character must be a dictionary with key 'Level' set to an integer and key 'Beneficial Insects' set to
-                   a list
-    :postcondition: choose a random number of aphids between 1 and 4 inclusive, describe their deaths, and collect xp
-    """
-    colours = ansi_colours()
-    aphids = [make_aphid() for _ in range(random.randint(2, 3))]
-    attacker = choose_target(character)
-    fight_round = 1
-
-    print(f"\n\t{colours["yellow"]}=== FIGHT! ==={colours["end"]}")
-    print(aphid_encounter_text())
-
-    for aphid in aphids:
-        print(f"\n\t{colours["yellow"]}ROUND {fight_round}{colours["end"]}")
-        attack_target(aphid, attacker["Attack"] * character["Level"])
-        print(f"\t{colours["blue"]}{attacker["Name"]}{colours["end"]} {aphid_death_verb()} an "
-              f"{colours["red"]}{aphid["Name"]}{colours["end"]}.")
-        fight_round += 1
-        collect_xp(character, aphid)
-
-    print(f"\tThe {colours["red"]}Aphids{colours["end"]} are dead!")
 
 
 def make_insect(character: dict) -> dict:
@@ -369,7 +396,7 @@ def guessing_game(character: dict):
 
     print("A dark grey cat sits at your feet and looks at you.")
     while True:
-        guess = get_input_and_convert(error_message, prompt)
+        guess = get_input_and_convert(error_message)
 
         if guess == secret_number:
             print("\n\"Correct!\" The cat loses interest and walks away.")
@@ -430,7 +457,9 @@ def game():
     print_status(character)
 
     while is_alive(character) and not achieved_goal:
-        direction = get_direction()
+        directions_menu, directions_error_message = get_directions_menu()
+        print_directions_menu(directions_menu)
+        direction = get_user_choice(directions_menu, directions_error_message)
         valid_move = validate_move(board, character, direction)
 
         if valid_move:
@@ -449,8 +478,8 @@ def game():
                     fight_ant(character, ant)
                 if not is_alive(character):
                     break
-                print("Destroy aphids!")
-                destroy_aphids(character)
+                print("Fight aphids!")
+                fight_aphids(character)
             elif insect_spot_available(character) and there_are_beneficial_insects():
                 print(f"Insect spot available! Current beneficial insects: {character["Beneficial Insects"]}")
                 insect = make_insect(character)
