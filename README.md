@@ -20,16 +20,16 @@ sjmy
 
 ## REQUIRED ELEMENTS:
 
-| Required Element                   | File, Line Number |
-|------------------------------------|-------------------|
-| Immutable data structure           |                   |
-| Mutable data structure             |                   |
-| Exceptions, exception handling     |                   |
-| List/dictionary comprehension      | choose_target()   |
-| Selection using if-statement       | move_character()  |
-| Repetition using for or while loop | get_direction()   |
-| Membership operator                |                   |
-| Range function                     | make_board()      |
-| Function annotations               | make_board()      |
-| Itertools function                 |                   |
-| Random module                      | aphids()          |
+| Required Element                   | File, Line Number          |
+|------------------------------------|----------------------------|
+| Immutable data structure           |                            |
+| Mutable data structure             |                            |
+| Exceptions, exception handling     |                            |
+| List/dictionary comprehension      | choose_target()            |
+| Selection using if-statement       | move_character()           |
+| Repetition using for or while loop | get_direction()            |
+| Membership operator                |                            |
+| Range function                     | make_board()               |
+| Function annotations               | make_board()               |
+| Itertools function                 | throw_diatomaceous_earth() |
+| Random module                      | aphids()                   |

@@ -54,8 +54,8 @@ def get_attack_menu(character: dict) -> tuple[dict, str]:
             menu[menu_number] = item
 
     if len(character_insects) > 0:
-        for menu_number, item in enumerate(character_insects, len(menu) + 1):
-            menu[menu_number] = item
+        for menu_number, insect in enumerate(character_insects, len(menu) + 1):
+            menu[menu_number] = insect
 
     error_message = f"Please enter an integer from 1 to {len(menu)}."
     return menu, error_message
@@ -134,12 +134,21 @@ def get_attack_value(attacker: dict, character: dict) -> int:
     :postcondition:
     :return:
     """
+    attack_value = attacker["Attack"] * character["Level"]
+    attacker_name = attacker["Name"]
+
     if attacker is character:
-        print(f"Use fists! ", end="")
+        print("Use fists! ", end="")
         return character["Attack"] * character["Level"]
-    else:
-        print(f"{attacker["Name"]} Attack! ", end="")
-        return attacker["Attack"] * character["Level"]
+    elif attacker["Name"] == "Diatomaceous Earth":
+        uses_remaining = next(attacker["Throw"])
+        if uses_remaining == 0:
+            for item in character["Items"]:
+                if item["Name"] == "Diatomaceous Earth":
+                    character["Items"].remove(item)
+        attacker["Remaining"] = uses_remaining
+    print(f"{attacker_name} Attack! ", end="")
+    return attack_value
 
 
 def attack_target(target: dict, attack: int):
@@ -186,6 +195,7 @@ def fight_ant(character: dict, ant: dict):
         print(f"\n{colours["yellow"]}ROUND {fight_round}{colours["end"]}")
         attacker = character_attack(character, ant)
         if not is_alive(ant):
+            print(f"The {colours["red"]}{ant_type}{colours["end"]} is dead!")
             break
         ant_attack_dialogue(ant)
         if ant_type == "Farmer Ant":
@@ -196,7 +206,7 @@ def fight_ant(character: dict, ant: dict):
         fight_round += 1
 
     if ant_type != "Farmer Ant":
-        print(f"The {ant_type} is dead!")
+        print(f"The {colours["red"]}{ant_type}{colours["end"]} is dead!")
     if not is_alive(character):
         return
     collect_xp(character, ant)
@@ -228,6 +238,26 @@ def fight_aphids(character: dict, aphids: list):
         collect_xp(character, aphid)
 
     print(f"The {colours["red"]}Aphids{colours["end"]} are dead!")
+
+
+def throw_diatomaceous_earth():
+    """
+
+    :return:
+    """
+    uses = 3
+    while uses > 0:
+        uses -= 1
+        yield uses
+
+
+def make_diatomaceous_earth() -> dict:
+    """
+
+    :return:
+    """
+    throw = throw_diatomaceous_earth()
+    return {"Name": "Diatomaceous Earth", "Attack": 4, "Remaining": 3, "Throw": throw}
 
 
 def collect_xp(character: dict, creature: dict):
@@ -451,6 +481,8 @@ def game():
 
     name = input(f"You open your eyes. What's your {colours["blue"]}name{colours["end"]}? ")
     character = make_character(name)
+    diatomaceous_earth = make_diatomaceous_earth()
+    character["Items"].append(diatomaceous_earth)
 
     describe_current_location(board, character)
     print(f"\nOn the wall to your left, there is a {rows}x{columns} grid. Someone has marked the top left\n"
