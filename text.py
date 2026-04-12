@@ -20,31 +20,31 @@ def ant_encounter_text(ant: dict):
 
     encounter_text = {
         "Farmer Ant": [
-            f"\tThe {colours["red"]}{ant_type}{colours["end"]} notices your presence and scurries towards you for "
+            f"The {colours["red"]}{ant_type}{colours["end"]} notices your presence and scurries towards you for "
             f"inspection.\n",
-            f"\tThe {colours["red"]}{ant_type}{colours["end"]} saunters over and looks at you curiously.\n"],
+            f"The {colours["red"]}{ant_type}{colours["end"]} saunters over and looks at you curiously.\n"],
         "Soldier Ant": [
-            f"\tThe {colours["red"]}{ant_type}{colours["end"]} marches towards you at an unsettling pace.\n",
-            f"\tThe {colours["red"]}{ant_type}{colours["end"]} advances toward you with purpose.\n"],
+            f"The {colours["red"]}{ant_type}{colours["end"]} marches towards you at an unsettling pace.\n",
+            f"The {colours["red"]}{ant_type}{colours["end"]} advances toward you with purpose.\n"],
         "Queen's Guard Ant": [
-            f"\tThe {colours["red"]}{ant_type}{colours["end"]} has been waiting for you.\n",
-            f"\tThe {colours["red"]}{ant_type}{colours["end"]} stops you in your tracks and looks at you with vacant "
+            f"The {colours["red"]}{ant_type}{colours["end"]} has been waiting for you.\n",
+            f"The {colours["red"]}{ant_type}{colours["end"]} stops you in your tracks and looks at you with vacant "
             f"eyes.\n"]}
 
     encounter_dialogue = {
         "Farmer Ant": [
-            f"\t\"Hey! You're not supposed to be here!\", the {colours["red"]}{ant_type}{colours["end"]} yelps. \"This "
+            f"\"Hey! You're not supposed to be here!\", the {colours["red"]}{ant_type}{colours["end"]} yelps. \"This "
             f"is a legitimate operation! Leave us alone!\"",
-            f"\t\"Just let us farm the honeydew in peace!\", the {colours["red"]}{ant_type}{colours["end"]} pleads. "
+            f"\"Just let us farm the honeydew in peace!\", the {colours["red"]}{ant_type}{colours["end"]} pleads. "
             f"\"I don't care if it comes out of aphid butts. It's delicious!\""],
         "Soldier Ant": [
-            f"\t\"Stop right there!\", the {colours["red"]}{ant_type}{colours["end"]} barks. \"You're the one "
+            f"\"Stop right there!\", the {colours["red"]}{ant_type}{colours["end"]} barks. \"You're the one "
             f"harassing our farmers, aren't you?\"",
-            f"\t\"APHID KILLER!\", shouts the {colours["red"]}{ant_type}{colours["end"]}. \"That's the aphid killer! "
+            f"\"APHID KILLER!\", shouts the {colours["red"]}{ant_type}{colours["end"]}. \"That's the aphid killer! "
             f"Attack!!\""],
         "Queen's Guard Ant": [
-            f"\t\"For the Queen!\", the {colours["red"]}{ant_type}{colours["end"]} squeals as it charges towards you.",
-            f"\tThe {colours["red"]}{ant_type}{colours["end"]} stares at you."]}
+            f"\"For the Queen!\", the {colours["red"]}{ant_type}{colours["end"]} squeals as it charges towards you.",
+            f"The {colours["red"]}{ant_type}{colours["end"]} stares at you."]}
 
     print(random.choice(encounter_text[ant_type]))
     print(random.choice(encounter_dialogue[ant_type]))
@@ -61,19 +61,19 @@ def ant_attack_dialogue(ant: dict):
     """
     ant_type = ant.get("Name")
     farmer_ant_dialogue = [
-        "\t\"I'm just a farmer, I didn't sign up for this!\"",
-        "\t\"I'm telling! Mom!!\"",
-        "\t\"My precious honeydew! My sweet, sweet aphid poop!\""
+        "\"I'm just a farmer, I didn't sign up for this!\"",
+        "\"I'm telling! Mom!!\"",
+        "\"My precious honeydew! My sweet, sweet aphid poop!\""
     ]
     soldier_ant_dialogue = [
-        "\t\"I'm doing my part!\"",
-        "\t\"Back off! Get your own aphid poop!\"",
-        "\t\"This is why I joined the army!\""
+        "\"I'm doing my part!\"",
+        "\"Back off! Get your own aphid poop!\"",
+        "\"This is why I joined the army!\""
     ]
     queens_guard_ant_dialogue = [
-        "\t\"The Queen must be protected at all costs.\"",
-        "\t\"For the Queen!\"",
-        "\t\"Long live the Queen!\""
+        "\"The Queen must be protected at all costs.\"",
+        "\"For the Queen!\"",
+        "\"Long live the Queen!\""
     ]
 
     if ant_type == "Soldier Ant":
@@ -83,7 +83,7 @@ def ant_attack_dialogue(ant: dict):
     print(random.choice(farmer_ant_dialogue), end="")
 
 
-def aphid_encounter_text() -> str:
+def aphid_encounter_text():
     """
     Choose and print a random string to display when encountering an aphid.
 
@@ -91,18 +91,18 @@ def aphid_encounter_text() -> str:
     :return: a string
     """
     colours = ansi_colours()
-    encounter_text = [f"\tThe {colours["red"]}Aphids{colours["end"]} sit there like idiots, completely unaware of "
+    encounter_text = [f"The {colours["red"]}Aphids{colours["end"]} sit there like idiots, completely unaware of "
                       f"their surroundings.",
-                      f"\tThe annoying {colours["red"]}Aphids{colours["end"]} mindlessly ruin "
+                      f"The annoying {colours["red"]}Aphids{colours["end"]} mindlessly ruin "
                       f"the gardener's hard work.",
-                      f"\tThe {colours["red"]}Aphids{colours["end"]} stare into the void without a thought in their "
+                      f"The {colours["red"]}Aphids{colours["end"]} stare into the void without a thought in their "
                       f"useless brains.",
-                      f"\tThe annoying {colours["red"]}Aphids{colours["end"]} mindlessly ruin the gardener's hard "
+                      f"The annoying {colours["red"]}Aphids{colours["end"]} mindlessly ruin the gardener's hard "
                       f"work.",
-                      f"\tThe dumb {colours["red"]}Aphids{colours["end"]} just sit there, eating and excreting.",
-                      f"\tThe {colours["red"]}Aphids{colours["end"]} slowly suck the life from the beautiful plant. "
+                      f"The dumb {colours["red"]}Aphids{colours["end"]} just sit there, eating and excreting.",
+                      f"The {colours["red"]}Aphids{colours["end"]} slowly suck the life from the beautiful plant. "
                       f"Are they evil?",
-                      f"\tThe {colours["red"]}Aphids{colours["end"]} just lay there, annoying you."]
+                      f"The {colours["red"]}Aphids{colours["end"]} just lay there, annoying you."]
     print(random.choice(encounter_text))
 
 

@@ -5,7 +5,6 @@ A00542458
 Character module containing all functions related to the character.
 """
 
-from colours import ansi_colours
 import random
 
 
@@ -191,22 +190,6 @@ def level_up_character(character: dict):
     print(f"Level up! You are now level {character["Level"]}!")
 
 
-def collect_xp(character: dict, creature: dict):
-    """
-    Increase the character's XP by half the enemy's attack value plus 1.
-
-    :param character: a dictionary with key 'XP' set to an integer
-    :param creature: a dictionary with key 'Attack' set to an integer
-    :precondition: character must be a dictionary with keys 'Level' and 'XP' set to integers
-    :precondition: creature must be a dictionary with key 'Attack' set to an integer
-    :postcondition: increase the character's XP by half the enemy's attack value plus 1
-    """
-    colours = ansi_colours()
-    xp = creature["Attack"] // 2 + 1
-    character["XP"] += xp
-    print(f"\t{colours["blue"]}{character["Name"]}{colours["end"]} gains {xp} XP.")
-
-
 def choose_target(character: dict) -> dict:
     """
     Choose a random target between the character and any beneficial insects with the character.
@@ -221,3 +204,23 @@ def choose_target(character: dict) -> dict:
     target_options.append(character)
 
     return random.choice(target_options)
+
+
+def is_alive(character: dict) -> bool:
+    """
+    Check if character is still alive (HP is greater than 0).
+
+    :param character: a dictionary with key 'HP' set to an integer
+    :precondition: character must be a dictionary with key 'HP' set to an integer
+    :postcondition: determine whether the character key 'HP' is greater than 0
+    :return: whether the character key 'HP' is greater than 0, as a boolean
+
+    >>> player = {"X-coordinate": 3, "Y-coordinate": 4, "HP": 1}
+    >>> is_alive(player)
+    True
+
+    >>> player["HP"] -= 1
+    >>> is_alive(player)
+    False
+    """
+    return character["HP"] > 0
