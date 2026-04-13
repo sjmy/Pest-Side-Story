@@ -89,6 +89,17 @@ def print_board(board: dict, character: dict):
     except KeyError:
         raise ValueError("Parameter board is missing key 'Columns'.")
 
+    try:
+        character_level = character["Level"]
+    except KeyError:
+        raise ValueError("Parameter character is missing key 'Level'.")
+
+    if character_level == 2:
+        board["Level 1 Border"] = False
+    if character_level == 3:
+        board["Level 1 Border"] = False
+        board["Level 2 Border"] = False
+
     print("+", end="")
     for square in range(columns):
         print("-", end="")

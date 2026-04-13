@@ -59,6 +59,7 @@ def ant_attack_dialogue(ant: dict):
     :postcondition: select a string of dialogue based on the type of the ant
     :return: a string of dialogue based on the type of the ant
     """
+    colours = ansi_colours()
     ant_type = ant.get("Name")
     farmer_ant_dialogue = [
         "\"I'm just a farmer, I didn't sign up for this!\"",
@@ -76,11 +77,14 @@ def ant_attack_dialogue(ant: dict):
         "\"Long live the Queen!\""
     ]
 
+    if ant_type == "Farmer Ant":
+        print(random.choice(farmer_ant_dialogue),
+              f"The {colours["red"]}{ant_type}{colours["end"]} cowers and runs away.\n",
+              end="")
     if ant_type == "Soldier Ant":
         print(random.choice(soldier_ant_dialogue), end="")
     if ant_type == "Queen's Guard Ant":
         print(random.choice(queens_guard_ant_dialogue), end="")
-    print(random.choice(farmer_ant_dialogue), end="")
 
 
 def aphid_encounter_text():

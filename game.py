@@ -175,9 +175,7 @@ def attack_target(target: dict, attack: int, character: dict):
         character["Items"].remove(target)
     else:
         target["HP"] -= attack
-        if target["HP"] < 1:
-            print(f"{attack_colour}{target["Name"]}{colours["end"]} is dead.")
-        else:
+        if target["HP"] > 0:
             print(f"{attack_colour}{target["Name"]}{colours["end"]} loses {attack} HP.")
 
 
@@ -206,17 +204,15 @@ def fight_ant(character: dict, ant: dict):
         print(f"\n{colours["yellow"]}ROUND {fight_round}{colours["end"]}")
         attacker = character_attack(character, ant)
         if not is_alive(ant):
-            print(f"The {colours["red"]}{ant_type}{colours["end"]} is dead!")
             break
         ant_attack_dialogue(ant)
         if ant_type == "Farmer Ant":
-            print(f" The {colours["red"]}{ant_type}{colours["end"]} cowers and runs away.\n")
             break
         print(f"\nThe {colours["red"]}{ant_type}{colours["end"]} attacks! ", end="")
         attack_target(attacker, ant["Attack"], character)
         fight_round += 1
 
-    if ant_type != "Farmer Ant":
+    if not is_alive(ant):
         print(f"The {colours["red"]}{ant_type}{colours["end"]} is dead!")
     if not is_alive(character):
         return
@@ -583,9 +579,9 @@ def game():
 
             if there_are_aphids():
                 aphids = [make_aphid() for _ in range(random.randint(2, 3))]
-                # if there_are_ants():
-                #     ant = make_ant(character)
-                #     fight_ant(character, ant)
+                if there_are_ants():
+                    ant = make_ant(character)
+                    fight_ant(character, ant)
                 if not is_alive(character):
                     break
                 fight_aphids(character, aphids)
