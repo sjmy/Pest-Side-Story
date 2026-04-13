@@ -6,6 +6,7 @@ Board module containing all functions related to the board.
 """
 
 import random
+from colours import ansi_colours
 
 
 def make_board(rows: int, columns: int) -> dict:
@@ -49,6 +50,8 @@ def make_board(rows: int, columns: int) -> dict:
 
     board["Rows"] = rows
     board["Columns"] = columns
+    board["Level 1 Border"] = False
+    board["Level 2 Border"] = False
 
     for row in range(rows):
         for col in range(columns):
@@ -68,6 +71,9 @@ def print_board(board: dict, character: dict):
     :raises ValueError: if board is missing key 'Columns'
     :return:
     """
+    colours = ansi_colours()
+    non_coordinates = ["Rows", "Columns", "Level 1 Border", "Level 2 Border"]
+
     try:
         character_position = character["X-coordinate"], character["Y-coordinate"]
     except KeyError:
@@ -89,7 +95,7 @@ def print_board(board: dict, character: dict):
     print("+")
 
     for key in board.keys():
-        if key == "Rows" or key == "Columns":
+        if key in non_coordinates:
             continue
 
         row, col = key[0], key[1]
@@ -101,7 +107,10 @@ def print_board(board: dict, character: dict):
             print(character["Name"][0], end="")
             continue
 
-        print(" ", end="")
+        if row == 4 and board["Level 1 Border"] == True or row == 7 and board["Level 2 Border"] == True:
+            print(f"{colours["red"]}2{colours["end"]}", end="")
+        else:
+            print(" ", end="")
 
         if col == columns - 1:
             print("|")
@@ -172,6 +181,7 @@ def validate_move(board: dict, character: dict, direction: str) -> bool:
     >>> validate_move(gameboard, player, move)
     False
     """
+    character_level = character["Level"]
     x_coordinate = character["X-coordinate"]
     y_coordinate = character["Y-coordinate"]
 
@@ -184,6 +194,15 @@ def validate_move(board: dict, character: dict, direction: str) -> bool:
     elif direction == "West":
         user_location = (x_coordinate, y_coordinate - 1)
     else:
+        return False
+
+    if character_level == 1 and x_coordinate >= 3:
+        print("Your level is too low. ", end="")
+        board["Level 1 Border"] = True
+        return False
+    if character_level == 2 and x_coordinate >= 6:
+        print("Your level is too low. ", end="")
+        board["Level 2 Border"] = True
         return False
 
     if user_location in board.keys():

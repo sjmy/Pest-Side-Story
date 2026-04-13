@@ -587,8 +587,10 @@ def game():
             if character_has_levelled(character):
                 print("Level up!")
                 level_up_character(character)
+            print_board(board, character)
         else:
             print("You cannot go that way. Try again.")
+            print_board(board, character)
 
     if achieved_goal:
         print("There's an exit sign above a door on the south wall. You walk towards it and cautiously open it.\n"
