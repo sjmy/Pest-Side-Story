@@ -451,7 +451,11 @@ def make_insect(character: dict) -> dict:
     character_level = character["Level"]
 
     if character_level == 2:
-        insect["Name"] = "Hoverfly"
+        random_insect = random.randint(1, 2)
+        if random_insect == 1:
+            insect["Name"] = "Hoverfly"
+        if random_insect == 2:
+            insect["Name"] = "Lacewing"
         insect["HP"] = 12
         insect["Max HP"] = 12
         insect["Attack"] = 4
@@ -579,9 +583,9 @@ def game():
 
             if there_are_aphids():
                 aphids = [make_aphid() for _ in range(random.randint(2, 3))]
-                if there_are_ants():
-                    ant = make_ant(character)
-                    fight_ant(character, ant)
+                # if there_are_ants():
+                #     ant = make_ant(character)
+                #     fight_ant(character, ant)
                 if not is_alive(character):
                     break
                 fight_aphids(character, aphids)
