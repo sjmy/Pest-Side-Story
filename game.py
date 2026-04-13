@@ -134,6 +134,7 @@ def get_attack_value(attacker: dict, character: dict) -> int:
     :postcondition:
     :return:
     """
+    colours = ansi_colours()
     attack_value = attacker["Attack"] * character["Level"]
     attacker_name = attacker["Name"]
 
@@ -148,7 +149,7 @@ def get_attack_value(attacker: dict, character: dict) -> int:
                     character["Items"].remove(item)
         else:
             attacker["Remaining"] = uses_remaining
-    print(f"{attacker_name} Attack! ", end="")
+    print(f"{colours["blue"]}{attacker_name}{colours["end"]} Attack! ", end="")
     return attack_value
 
 
@@ -320,10 +321,57 @@ def there_are_beneficial_insects() -> bool:
 
     There is a 33% chance of encountering a beneficial insect.
 
-    :postcondition: ensure that a beneficial insect is encountered 50% of the time
+    :postcondition: ensure that a beneficial insect is encountered 33% of the time
     :return: whether a beneficial insect has been encountered, as a boolean
     """
     return random.randint(1, 3) == 1
+
+
+def there_are_items(character: dict) -> bool:
+    """
+    Check for items if the character has fewer than two items.
+
+    There is a 66% chance of encountering an item.
+
+    :postcondition: ensure that an item is encountered 66% of the time if the character has fewer than two items
+    :return: whether an item has been encountered, as a boolean
+    """
+    character_items = character["Items"]
+
+    if len(character_items) > 1:
+        return False
+
+    result = random.randint(1, 3)
+
+    if result == 1 or result == 2:
+        return True
+    return False
+
+
+def get_item(character: dict):
+    """
+
+    :param character:
+    :return:
+    """
+    colours = ansi_colours()
+    character_items = character["Items"]
+    character_item_names = [item["Name"] for item in character_items]
+
+    if "Garden Shears" not in character_item_names:
+        garden_shears = make_garden_shears()
+        character["Items"].append(garden_shears)
+        print(f"{colours["blue"]}{character["Name"]}{colours["end"]} has acquired "
+              f"{colours["blue"]}{garden_shears["Name"]}{colours["end"]}! Somehow the "
+              f"{colours["blue"]}{garden_shears["Name"]}{colours["end"]} are the perfect size for you.")
+    elif "Diatomaceous Earth" not in character_item_names:
+        diatomaceous_earth = make_diatomaceous_earth()
+        character["Items"].append(diatomaceous_earth)
+        print(f"{colours["blue"]}{character["Name"]}{colours["end"]} has acquired "
+              f"{colours["blue"]}{diatomaceous_earth["Name"]}{colours["end"]}! The fossilized remains of ancient algae "
+              f"can be used to wear away the exoskeletons of {colours["red"]}Aphids{colours["end"]} and "
+              f"{colours["red"]}Ants{colours["end"]}, \ndehydrating them instantly. Looks like there's enough for "
+              f"{colours["blue"]}three uses{colours["end"]} here.")
 
 
 def make_ant(character: dict) -> dict:
@@ -495,10 +543,6 @@ def game():
 
     name = input(f"You open your eyes. What's your {colours["blue"]}name{colours["end"]}? ")
     character = make_character(name)
-    diatomaceous_earth = make_diatomaceous_earth()
-    garden_shears = make_garden_shears()
-    character["Items"].append(diatomaceous_earth)
-    character["Items"].append(garden_shears)
 
     describe_current_location(board, character)
     print(f"\nOn the wall to your left, there is a {rows}x{columns} grid. Someone has marked the top left\n"
@@ -521,6 +565,9 @@ def game():
 
             if achieved_goal:
                 break
+
+            if there_are_items(character):
+                get_item(character)
 
             if there_are_aphids():
                 aphids = [make_aphid() for _ in range(random.randint(2, 3))]
