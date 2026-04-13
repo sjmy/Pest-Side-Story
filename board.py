@@ -107,8 +107,10 @@ def print_board(board: dict, character: dict):
             print(character["Name"][0], end="")
             continue
 
-        if row == 4 and board["Level 1 Border"] == True or row == 7 and board["Level 2 Border"] == True:
+        if row == 4 and board["Level 1 Border"] == True:
             print(f"{colours["red"]}2{colours["end"]}", end="")
+        elif row == 7 and board["Level 2 Border"] == True:
+            print(f"{colours["red"]}3{colours["end"]}", end="")
         else:
             print(" ", end="")
 
@@ -196,14 +198,21 @@ def validate_move(board: dict, character: dict, direction: str) -> bool:
     else:
         return False
 
-    if character_level == 1 and x_coordinate >= 3:
+    if character_level == 1 and user_location[0] > 3:
         print("Your level is too low. ", end="")
         board["Level 1 Border"] = True
         return False
-    if character_level == 2 and x_coordinate >= 6:
-        print("Your level is too low. ", end="")
-        board["Level 2 Border"] = True
-        return False
+
+    if character_level == 2:
+        board["Level 1 Border"] = False
+        if user_location[0] > 6:
+            print("Your level is too low. ", end="")
+            board["Level 2 Border"] = True
+            return False
+
+    if character_level == 3:
+        board["Level 1 Border"] = False
+        board["Level 2 Border"] = False
 
     if user_location in board.keys():
         return True

@@ -120,7 +120,7 @@ def character_attack(character: dict, creature: dict):
     print_attack_menu(attack_menu)
     attacker = get_user_choice(attack_menu, attack_error_message)
     attack_value = get_attack_value(attacker, character)
-    attack_target(creature, attack_value)
+    attack_target(creature, attack_value, character)
     return attacker
 
 
@@ -153,23 +153,32 @@ def get_attack_value(attacker: dict, character: dict) -> int:
     return attack_value
 
 
-def attack_target(target: dict, attack: int):
+def attack_target(target: dict, attack: int, character: dict):
     """
     Reduce the HP of the target by the attack value.
 
     :param target: a dictionary with key 'HP' set to an integer value
     :param attack: an integer
+    :param character:
     :precondition: target must be a dictionary with key 'HP' set to an integer value
     :precondition: attack must be an integer
     :postcondition: reduce the value of target key 'HP' by the attack value
     """
     colours = ansi_colours()
     attack_colour = colours["red"]
-    target["HP"] -= attack
 
     if target["Name"] not in ["Aphid", "Farmer Ant", "Soldier Ant", "Queen's Guard Ant"]:
         attack_colour = colours["blue"]
-    print(f"{attack_colour}{target["Name"]}{colours["end"]} loses {attack} HP.")
+
+    if target["Name"] in ["Garden Shears", "Diatomaceous Earth"]:
+        print(f"{attack_colour}{target["Name"]}{colours["end"]} is destroyed.")
+        character["Items"].delete(target)
+    else:
+        target["HP"] -= attack
+        if target["HP"] < 1:
+            print(f"{attack_colour}{target["Name"]}{colours["end"]} is dead.")
+        else:
+            print(f"{attack_colour}{target["Name"]}{colours["end"]} loses {attack} HP.")
 
 
 def fight_ant(character: dict, ant: dict):
@@ -204,7 +213,7 @@ def fight_ant(character: dict, ant: dict):
             print(f" The {colours["red"]}{ant_type}{colours["end"]} cowers and runs away.\n")
             break
         print(f"\nThe {colours["red"]}{ant_type}{colours["end"]} attacks! ", end="")
-        attack_target(attacker, ant["Attack"])
+        attack_target(attacker, ant["Attack"], character)
         fight_round += 1
 
     if ant_type != "Farmer Ant":
@@ -549,10 +558,9 @@ def game():
           f"square with a red 'X' and scribbled 'YOU ARE HERE' next to it. The bottom right square is\n"
           f"hastily circled with the same red marker. Next to it, another message: 'GO HERE TO ESCAPE'")
 
-    print_board(board, character)
-    print_status(character)
-
     while is_alive(character) and not achieved_goal:
+        print_board(board, character)
+        print_status(character)
         directions_menu, directions_error_message = get_directions_menu()
         print_directions_menu(directions_menu)
         direction = get_user_choice(directions_menu, directions_error_message)
@@ -587,10 +595,8 @@ def game():
             if character_has_levelled(character):
                 print("Level up!")
                 level_up_character(character)
-            print_board(board, character)
         else:
             print("You cannot go that way. Try again.")
-            print_board(board, character)
 
     if achieved_goal:
         print("There's an exit sign above a door on the south wall. You walk towards it and cautiously open it.\n"
