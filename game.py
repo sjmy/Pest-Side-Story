@@ -146,7 +146,8 @@ def get_attack_value(attacker: dict, character: dict) -> int:
             for item in character["Items"]:
                 if item["Name"] == "Diatomaceous Earth":
                     character["Items"].remove(item)
-        attacker["Remaining"] = uses_remaining
+        else:
+            attacker["Remaining"] = uses_remaining
     print(f"{attacker_name} Attack! ", end="")
     return attack_value
 
@@ -230,10 +231,15 @@ def fight_aphids(character: dict, aphids: list):
     aphid_encounter_text()
 
     for aphid in aphids:
-        print(f"\n{colours["yellow"]}ROUND {fight_round}{colours["end"]}")
+        print(f"\n{colours["yellow"]}ROUND {fight_round} of {len(aphids)}{colours["end"]}")
         attacker = character_attack(character, aphid)
-        print(f"{colours["blue"]}{attacker["Name"]}{colours["end"]} {aphid_death_verb()} an "
-              f"{colours["red"]}{aphid["Name"]}{colours["end"]}.")
+        if attacker["Name"] == "Diatomaceous Earth" or attacker["Name"] == "Garden Shears":
+            print(f"{colours["blue"]}{character["Name"]}{colours["end"]} {aphid_death_verb()} an "
+                  f"{colours["red"]}{aphid["Name"]}{colours["end"]} with "
+                  f"{colours["blue"]}{attacker["Name"]}{colours["end"]}.")
+        else:
+            print(f"{colours["blue"]}{attacker["Name"]}{colours["end"]} {aphid_death_verb()} an "
+                  f"{colours["red"]}{aphid["Name"]}{colours["end"]}.")
         fight_round += 1
         collect_xp(character, aphid)
 
@@ -258,6 +264,14 @@ def make_diatomaceous_earth() -> dict:
     """
     throw = throw_diatomaceous_earth()
     return {"Name": "Diatomaceous Earth", "Attack": 4, "Remaining": 3, "Throw": throw}
+
+
+def make_garden_shears() -> dict:
+    """
+
+    :return:
+    """
+    return {"Name": "Garden Shears", "Attack": 3}
 
 
 def collect_xp(character: dict, creature: dict):
@@ -482,7 +496,9 @@ def game():
     name = input(f"You open your eyes. What's your {colours["blue"]}name{colours["end"]}? ")
     character = make_character(name)
     diatomaceous_earth = make_diatomaceous_earth()
+    garden_shears = make_garden_shears()
     character["Items"].append(diatomaceous_earth)
+    character["Items"].append(garden_shears)
 
     describe_current_location(board, character)
     print(f"\nOn the wall to your left, there is a {rows}x{columns} grid. Someone has marked the top left\n"

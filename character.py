@@ -96,7 +96,10 @@ def print_status(character: dict):
     if len(items) > 0:
         print(f"\nItems:")
     for item in items:
-        print(f"{item["Name"]} | Attack: {item["Attack"]}")
+        if item["Name"] == "Diatomaceous Earth":
+            print(f"{item["Name"]}:\tAttack: {item["Attack"]} | Remaining uses: {item["Remaining"]}")
+        else:
+            print(f"{item["Name"]}:\t\tAttack: {item["Attack"]}")
 
     if len(insect_friends) > 0:
         print(f"\nBeneficial Insect Friends:")
@@ -187,7 +190,10 @@ def level_up_character(character: dict):
     2
     """
     character["Level"] += 1
-    print(f"Level up! You are now level {character["Level"]}!")
+    character["Max HP"] += 5
+    character["HP"] = character["Max HP"]
+    print(f"Level up! You are now level {character["Level"]}! The mysterious power of the garden gives you extra "
+          f"strength! HP: {character["HP"]}/{character["Max HP"]}")
 
 
 def choose_target(character: dict) -> dict:
