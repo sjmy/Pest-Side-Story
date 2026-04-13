@@ -104,7 +104,10 @@ def print_board(board: dict, character: dict):
             print("|", end="")
 
         if (row, col) == character_position:
-            print(character["Name"][0], end="")
+            if col == columns - 1:
+                print(character["Name"][0])
+            else:
+                print(character["Name"][0], end="")
             continue
 
         if row == 4 and board["Level 1 Border"] == True:

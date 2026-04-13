@@ -172,7 +172,7 @@ def attack_target(target: dict, attack: int, character: dict):
 
     if target["Name"] in ["Garden Shears", "Diatomaceous Earth"]:
         print(f"{attack_colour}{target["Name"]}{colours["end"]} is destroyed.")
-        character["Items"].delete(target)
+        character["Items"].remove(target)
     else:
         target["HP"] -= attack
         if target["HP"] < 1:
