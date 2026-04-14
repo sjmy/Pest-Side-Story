@@ -16,12 +16,18 @@ def ansi_colours():
              set to their respective ANSI escape sequence string
     """
     colours = {"red": "\x1b[1;31m",
+               "bright_red": "\x1b[91m",
                "green": "\x1b[1;32m",
+               "bright_green": "\x1b[92m",
                "yellow": "\x1b[1;33m",
+               "bright_yellow": "\x1b[93m",
                "blue": "\x1b[1;34m",
                "magenta": "\x1b[1;35m",
+               "bright_magenta": "\x1b[95m",
                "cyan": "\x1b[1;36m",
+               "bright_cyan": "\x1b[96m",
                "white": "\x1b[1;37m",
+               "bright_white": "\x1b[97m",
                "end": "\x1b[0m"}
     return colours
 

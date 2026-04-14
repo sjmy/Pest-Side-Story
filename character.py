@@ -6,6 +6,7 @@ Character module containing all functions related to the character.
 """
 
 import random
+from colours import ansi_colours
 
 
 def make_character(name: str) -> dict:
@@ -48,6 +49,8 @@ def print_status(character: dict):
     :raises ValueError:
     :return:
     """
+    colours = ansi_colours()
+
     try:
         name = character["Name"]
     except KeyError:
@@ -83,39 +86,53 @@ def print_status(character: dict):
     except KeyError:
         raise ValueError("Parameter character missing key 'Beneficial Insects'.")
 
-    print(name)
+    print(f"{colours["bright_yellow"]}STATUS{colours["end"]}")
     yield
-    print(f"Level {level} | HP: {hp}/{max_hp} | XP: {xp}", end=" ")
+    print(f"{colours["bright_white"]}Name{colours["end"]}: {colours["blue"]}{name}{colours["end"]}")
+    yield
+    print(f"{colours["bright_white"]}Level{colours["end"]}: {colours["bright_cyan"]}{level}{colours["end"]} | "
+          f"{colours["bright_white"]}HP{colours["end"]}: {colours["bright_green"]}{hp}{colours["end"]}/"
+          f"{colours["bright_green"]}{max_hp}{colours["end"]} | {colours["bright_white"]}XP{colours["end"]}: "
+          f"{colours["bright_magenta"]}{xp}{colours["end"]}", end=" ")
 
     if character["Level"] == 1:
-        print(f"({10 - xp} XP to next level)")
+        print(f"{colours["white"]}({colours["end"]}{colours["bright_magenta"]}{10 - xp}{colours["end"]} "
+              f"{colours["white"]}XP to next level){colours["end"]}")
     elif character["Level"] == 2:
-        print(f"({25 - xp} XP to next level)")
+        print(f"{colours["white"]}({colours["end"]}{colours["bright_magenta"]}{25 - xp}{colours["end"]} "
+              f"{colours["white"]}XP to next level){colours["end"]}")
     else:
-        print(f"Max level!")
+        print(f"{colours["white"]}Max level!{colours["end"]}")
 
     yield
     print()
     yield
 
     if len(items) > 0:
-        print(f"Items:")
+        print(f"{colours["bright_yellow"]}ITEMS{colours["end"]}")
         yield
     for item in items:
         if item["Name"] == "Diatomaceous Earth":
-            print(f"{item["Name"]}:\tAttack: {item["Attack"]} | Remaining uses: {item["Remaining"]}")
+            print(f"{colours["bright_white"]}{item["Name"]}{colours["end"]}:\t{colours["bright_white"]}Attack"
+                  f"{colours["end"]}: {colours["bright_red"]}{item["Attack"]}{colours["end"]} | "
+                  f"{colours["bright_white"]}Remaining uses{colours["end"]}: {colours["bright_cyan"]}"
+                  f"{item["Remaining"]}{colours["end"]}")
         else:
-            print(f"{item["Name"]}:\t\tAttack: {item["Attack"]}")
+            print(f"{colours["bright_white"]}{item["Name"]}{colours["end"]}:\t\t{colours["bright_white"]}Attack"
+                  f"{colours["end"]}: {colours["bright_red"]}{item["Attack"]}{colours["end"]}")
         yield
 
     print()
     yield
 
     if len(insect_friends) > 0:
-        print(f"Beneficial Insect Friends:")
+        print(f"{colours["bright_yellow"]}BENEFICIAL INSECT FRIENDS{colours["end"]}")
         yield
     for friend in insect_friends:
-        print(f"{friend["Name"]} | HP: {friend["HP"]}/{friend["HP"]} | Attack: {friend["Attack"]}")
+        print(f"{colours["bright_white"]}{friend["Name"]}{colours["end"]} | {colours["bright_white"]}HP"
+              f"{colours["end"]}: {colours["bright_green"]}{friend["HP"]}{colours["end"]}/"
+              f"{colours["bright_green"]}{friend["HP"]}{colours["end"]} | {colours["bright_white"]}Attack"
+              f"{colours["end"]}: {colours["bright_red"]}{friend["Attack"]}{colours["bright_white"]}")
         yield
 
 

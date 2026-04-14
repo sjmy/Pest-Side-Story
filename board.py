@@ -103,10 +103,11 @@ def print_board(board: dict, character: dict):
         board["Level 1 Border"] = False
         board["Level 2 Border"] = False
 
-    print("+", end="")
+    print(f"\n{colours["white"]}+{colours["end"]}", end="")
     for square in range(columns):
-        print("-", end="")
-    print("+")
+        print(f"{colours["white"]}-{colours["end"]}", end="")
+    print(f"{colours["white"]}+{colours["end"]}  ", end="")
+    next(status_line)
 
     for key in board.keys():
         if key in non_coordinates:
@@ -115,13 +116,13 @@ def print_board(board: dict, character: dict):
         row, col = key[0], key[1]
 
         if col == 0:
-            print("|", end="")
+            print(f"{colours["white"]}|{colours["end"]}", end="")
 
         if (row, col) == character_position:
             if col == columns - 1:
-                print(character["Name"][0])
+                print(f"{colours["blue"]}{character["Name"][0]}{colours["end"]}")
             else:
-                print(character["Name"][0], end="")
+                print(f"{colours["blue"]}{character["Name"][0]}{colours["end"]}", end="")
             continue
 
         if row == 4 and board["Level 1 Border"] == True:
@@ -132,16 +133,16 @@ def print_board(board: dict, character: dict):
             print(" ", end="")
 
         if col == columns - 1:
-            print("|  ", end="")
+            print(f"{colours["white"]}|  {colours["end"]}", end="")
             try:
                 next(status_line)
             except StopIteration:
                 print()
 
-    print("+", end="")
+    print(f"{colours["white"]}+{colours["end"]}", end="")
     for square in range(columns):
-        print("-", end="")
-    print("+")
+        print(f"{colours["white"]}-{colours["end"]}", end="")
+    print(f"{colours["white"]}+{colours["end"]}")
 
 
 def describe_current_location(board: dict, character: dict):
