@@ -142,7 +142,17 @@ def print_board(board: dict, character: dict):
     print(f"{colours["white"]}+{colours["end"]}", end="")
     for square in range(columns):
         print(f"{colours["white"]}-{colours["end"]}", end="")
-    print(f"{colours["white"]}+{colours["end"]}")
+    print(f"{colours["white"]}+{colours["end"]}  ", end="")
+
+    while True:
+        try:
+            next(status_line)
+        except StopIteration:
+            break
+        else:
+            for space in range(columns + 4):
+                print(" ", end="")
+
 
 
 def describe_current_location(board: dict, character: dict):

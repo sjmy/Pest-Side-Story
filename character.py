@@ -131,8 +131,8 @@ def print_status(character: dict):
     for friend in insect_friends:
         print(f"{colours["bright_white"]}{friend["Name"]}{colours["end"]} | {colours["bright_white"]}HP"
               f"{colours["end"]}: {colours["bright_green"]}{friend["HP"]}{colours["end"]}/"
-              f"{colours["bright_green"]}{friend["HP"]}{colours["end"]} | {colours["bright_white"]}Attack"
-              f"{colours["end"]}: {colours["bright_red"]}{friend["Attack"]}{colours["bright_white"]}")
+              f"{colours["bright_green"]}{friend["Max HP"]}{colours["end"]} | {colours["bright_white"]}Attack"
+              f"{colours["end"]}: {colours["bright_red"]}{friend["Attack"]}{colours["end"]}")
         yield
 
 
