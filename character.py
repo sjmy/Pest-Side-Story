@@ -84,6 +84,7 @@ def print_status(character: dict):
         raise ValueError("Parameter character missing key 'Beneficial Insects'.")
 
     print(name)
+    yield
     print(f"Level {level} | HP: {hp}/{max_hp} | XP: {xp}", end=" ")
 
     if character["Level"] == 1:
@@ -93,18 +94,29 @@ def print_status(character: dict):
     else:
         print(f"Max level!")
 
+    yield
+    print()
+    yield
+
     if len(items) > 0:
-        print(f"\nItems:")
+        print(f"Items:")
+        yield
     for item in items:
         if item["Name"] == "Diatomaceous Earth":
             print(f"{item["Name"]}:\tAttack: {item["Attack"]} | Remaining uses: {item["Remaining"]}")
         else:
             print(f"{item["Name"]}:\t\tAttack: {item["Attack"]}")
+        yield
+
+    print()
+    yield
 
     if len(insect_friends) > 0:
-        print(f"\nBeneficial Insect Friends:")
+        print(f"Beneficial Insect Friends:")
+        yield
     for friend in insect_friends:
         print(f"{friend["Name"]} | HP: {friend["HP"]}/{friend["HP"]} | Attack: {friend["Attack"]}")
+        yield
 
 
 def move_character(character: dict, direction: str):

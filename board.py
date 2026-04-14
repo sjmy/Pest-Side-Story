@@ -6,6 +6,8 @@ Board module containing all functions related to the board.
 """
 
 import random
+
+from character import print_status
 from colours import ansi_colours
 
 
@@ -73,6 +75,7 @@ def print_board(board: dict, character: dict):
     """
     colours = ansi_colours()
     non_coordinates = ["Rows", "Columns", "Level 1 Border", "Level 2 Border"]
+    status_line = print_status(character)
 
     try:
         character_position = character["X-coordinate"], character["Y-coordinate"]
@@ -129,7 +132,11 @@ def print_board(board: dict, character: dict):
             print(" ", end="")
 
         if col == columns - 1:
-            print("|")
+            print("|  ", end="")
+            try:
+                next(status_line)
+            except StopIteration:
+                print()
 
     print("+", end="")
     for square in range(columns):

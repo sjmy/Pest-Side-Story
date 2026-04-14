@@ -441,7 +441,7 @@ def make_insect(character: dict) -> dict:
 
     >>> test_character["Level"] = 3
     >>> make_insect(test_character)
-    {'Name': 'Dragonfly', 'HP': 20, 'Max HP': 20, 'Attack': 7}
+    {'Name': 'Dragonfly', 'HP': 20, 'Max HP': 20, 'Attack': 5}
     """
     insect = {"Name": "Ladybug", "HP": 10, "Max HP": 10, "Attack": 2}
     character_level = character["Level"]
@@ -459,7 +459,7 @@ def make_insect(character: dict) -> dict:
         insect["Name"] = "Dragonfly"
         insect["HP"] = 20
         insect["Max HP"] = 20
-        insect["Attack"] = 7
+        insect["Attack"] = 5
     return insect
 
 
