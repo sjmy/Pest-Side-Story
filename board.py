@@ -193,17 +193,18 @@ def describe_current_location(board: dict, character: dict):
 def validate_move(board: dict, character: dict, direction: str) -> bool:
     """
     Determine where the player is on the board and whether they can travel in their desired direction without going off
-    the board.
+    the board or into an area not suited for their level.
 
     :param board: a dictionary where each key is a tuple with two integer coordinates and each value is the room
                   description as a string
-    :param character: a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when combined into a
-                      tuple represent a location that exists in board
+    :param character: a dictionary with key 'Level' set to an integer, and keys 'X-coordinate' and 'Y-coordinate' set to
+                      integers that when combined into a tuple represent a location that exists in board
     :param direction: a string containing a cardinal direction in title case
     :precondition: board must be a dictionary where each key is a tuple with two integer coordinates and each value is
                    the room description as a string
-    :precondition: character must be a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when
-                   combined into a tuple represent a location that exists in board
+    :precondition: character must be a dictionary with key 'Level' set to an integer, and keys 'X-coordinate' and
+                   'Y-coordinate' set to integers that when combined into a tuple represent a location that exists in
+                   board
     :precondition: direction must be a string containing a cardinal direction in title case
     :postcondition: determine whether the character can move in the requested direction on the board
     :return: whether the character can move in the requested direction on the board, as a boolean

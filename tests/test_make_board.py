@@ -51,7 +51,7 @@ class TestMakeBoard(TestCase):
         board = make_board(rows, columns)
 
         expected = len(board)
-        actual = rows * columns + 2  # 'Rows' and 'Columns' entries
+        actual = rows * columns + 4  # Entries for 'Rows', 'Columns', 'Level 1 Border', 'Level 2 Border'
         self.assertEqual(expected, actual)
 
     def test_board_keys(self):
@@ -60,7 +60,7 @@ class TestMakeBoard(TestCase):
         board = make_board(rows, columns)
 
         expected = {(row, col) for row in range(rows) for col in range(columns)}
-        expected.update(("Rows", "Columns"))
+        expected.update(("Rows", "Columns", "Level 1 Border", "Level 2 Border"))
         actual = board.keys()
         self.assertEqual(expected, actual)
 
@@ -78,7 +78,7 @@ class TestMakeBoard(TestCase):
             "You're standing in a very quiet library. The room is tiny, but the ceiling is at least a few stories high."
             , "You're in a display bedroom at a furniture store. The bed looks really comfortable.",
             "A shag-carpeted conversation pit occupies the centre of this dimly lit living room.",
-            "You're inside a humid greenhouse full of exotic tropical plants.", 2, 2]
+            "You're inside a humid greenhouse full of exotic tropical plants.", 2, 2, False, False]
 
         for value in board.values():
             self.assertIn(value, valid_room_descriptions_with_rows_columns)
