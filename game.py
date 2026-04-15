@@ -6,23 +6,23 @@ A simple game where a character starts in the top left room of a 2D game board a
 room before their HP hits 0. When entering a new room, the character has a 25% chance of playing a number guessing game
 with a cat. If the character loses the guessing game, they lose 1 HP.
 """
+from collections.abc import Generator
 
 from colours import ansi_colours
 from board import make_board, print_board, describe_current_location, validate_move
 from character import (make_character, print_status, move_character, character_has_levelled, level_up_character,
                        is_alive)
-from text import ant_encounter_text, ant_attack_dialogue, aphid_encounter_text, aphid_death_verb
+from text import ant_encounter_text, ant_attack_dialogue, aphid_encounter_text, aphid_death_verb, insect_encounter_text
 import random
 
 
-def get_directions_menu() -> tuple[dict, str]:
+def get_directions_menu() -> dict:
     """
 
     :return:
     """
     directions_menu = {1: "North", 2: "South", 3: "East", 4: "West"}
-    error_message = f"Please enter an integer from 1 to {len(directions_menu)}."
-    return directions_menu, error_message
+    return directions_menu
 
 
 def print_directions_menu(menu: dict):
@@ -37,7 +37,7 @@ def print_directions_menu(menu: dict):
         print(f"\t{menu_number}. {direction}")
 
 
-def get_attack_menu(character: dict) -> tuple[dict, str]:
+def get_attack_menu(character: dict) -> dict:
     """
 
     :param character:
@@ -57,8 +57,7 @@ def get_attack_menu(character: dict) -> tuple[dict, str]:
         for menu_number, insect in enumerate(character_insects, len(menu) + 1):
             menu[menu_number] = insect
 
-    error_message = f"Please enter an integer from 1 to {len(menu)}."
-    return menu, error_message
+    return menu
 
 
 def print_attack_menu(menu: dict):
@@ -74,13 +73,13 @@ def print_attack_menu(menu: dict):
         print(f"\t{menu_number}. {option["Name"]} Attack")
 
 
-def get_user_choice(menu: dict, error_message: str):
+def get_user_choice(menu: dict):
     """
 
     :param menu:
-    :param error_message:
     :return:
     """
+    error_message = f"Please enter an integer from 1 to {len(menu)}."
     while True:
         user_choice = get_input_and_convert(error_message)
         print()
@@ -116,9 +115,9 @@ def character_attack(character: dict, creature: dict):
     :param creature:
     :return:
     """
-    attack_menu, attack_error_message = get_attack_menu(character)
+    attack_menu = get_attack_menu(character)
     print_attack_menu(attack_menu)
-    attacker = get_user_choice(attack_menu, attack_error_message)
+    attacker = get_user_choice(attack_menu)
     attack_value = get_attack_value(attacker, character)
     attack_target(creature, attack_value, character)
     return attacker
@@ -139,7 +138,7 @@ def get_attack_value(attacker: dict, character: dict) -> int:
     attacker_name = attacker["Name"]
 
     if attacker is character:
-        print("Use fists! ", end="")
+        print("Use fists!")
         return character["Attack"] * character["Level"]
     elif attacker["Name"] == "Diatomaceous Earth":
         uses_remaining = next(attacker["Throw"])
@@ -176,7 +175,7 @@ def attack_target(target: dict, attack: int, character: dict):
     else:
         target["HP"] -= attack
         if target["HP"] > 0:
-            print(f"{attack_colour}{target["Name"]}{colours["end"]} loses {attack} HP.")
+            print(f"{attack_colour}{target["Name"]}{colours["end"]} loses {attack} HP.\n")
         elif attack_colour == colours["blue"]:
             print(f"{attack_colour}{target["Name"]}{colours["end"]} is dead.")
             remove_beneficial_insect(character, target)
@@ -259,7 +258,7 @@ def fight_aphids(character: dict, aphids: list):
     print(f"The {colours["red"]}Aphids{colours["end"]} are dead!")
 
 
-def throw_diatomaceous_earth():
+def throw_diatomaceous_earth() -> Generator[int]:
     """
     Reduce the remaining uses of the diatomaceous earth object by 1.
 
@@ -394,8 +393,8 @@ def get_item(character: dict):
         print(f"{colours["blue"]}{character["Name"]}{colours["end"]} has acquired "
               f"{colours["blue"]}{diatomaceous_earth["Name"]}{colours["end"]}!\nThe fossilized remains of ancient algae"
               f" can be used to wear away the exoskeletons of {colours["red"]}Aphids{colours["end"]} and "
-              f"{colours["red"]}Ants{colours["end"]}, dehydrating them instantly.\nLooks like there's enough for "
-              f"{colours["blue"]}three uses{colours["end"]} here.")
+              f"{colours["red"]}Ants{colours["end"]}.\nLooks like there's enough for {colours["blue"]}three uses"
+              f"{colours["end"]} here.")
 
 
 def remove_item(character: dict, item: dict):
@@ -511,17 +510,89 @@ def insect_spot_available(character: dict) -> bool:
     return len(character["Beneficial Insects"]) < character["Level"]
 
 
-def answer_insect_riddle(character: dict, insect: dict) -> bool:
+def answer_insect_trivia(character: dict, insect: dict, trivia_question: dict, answer_menu: dict) -> bool:
     """
-    Answer the beneficial insect's riddle.
+    Answer the beneficial insect's trivia question.
 
     :param character:
     :param insect:
+    :param trivia_question:
+    :param answer_menu:
     :precondition:
     :postcondition:
     :return:
     """
-    return True
+    colours = ansi_colours()
+    print(f"\n{colours["bright_green"]}=== BENEFICIAL INSECT TRIVIA! ==={colours["end"]}")
+    print(f"You've met a {colours["blue"]}{insect["Name"]}{colours["end"]}!\n")
+
+    insect_encounter_text(character)
+    print_trivia_menu(trivia_question, answer_menu)
+    answer = get_user_choice(answer_menu)
+
+    if answer == trivia_question["Answer"]:
+        print("\"Correct!\"")
+        print(f"{colours["blue"]}{insect["Name"]}{colours["end"]} joins you!")
+        return True
+
+    print("\"Wrong.\"")
+    print(f"{colours["blue"]}{insect["Name"]}{colours["end"]} flies away, disappointed.")
+    return False
+
+
+def get_trivia_questions() -> Generator[tuple[dict, dict]]:
+    """
+
+    :postcondition:
+    :return:
+    """
+    italics = "\x1B[3m"
+    end = "\x1B[0m"
+    trivia = [({"Question": f"\"In {italics}Star Trek: The Original Series{end}, who played the character Lieutenant "
+                            f"Uhura?\"", "Answer": "Nichelle Nichols"},
+               {1: "Grace Jones", 2: "Michelle Michaels", 3: "Nichelle Nichols"}),
+              ({"Question": f"\"In {italics}Escape From New York{end}, what is the name of the character played by "
+                            f"Kurt Russell?\"", "Answer": "Snake Plissken"},
+               {1: "Snake Plissken", 2: "Monty Python", 3: "Solid Snake"}),
+              ({"Question": f"\"In the 1986 film {italics}Flight of the Navigator{end}, who voices Max, the robotic "
+                            f"commander of the ship?\"", "Answer": "Paul Reubens"},
+               {1: "Michael J. Fox", 2: "Paul Reubens", 3: "Balki Bartokomous"}),
+              ({"Question": f"\"In {italics}Monty Python and the Holy Grail{end}, what gift do the Knights Who Say "
+                            f"'Ni!' request?\"", "Answer": "A shrubbery"},
+               {1: "A shrubbery", 2: "A European swallow", 3: "A newt"}),
+              ({"Question": "\"What state was Dolly Parton born in?\"", "Answer": "Tennessee"},
+               {1: "Alabama", 2: "Kentucky", 3: "Tennessee"}),
+              ({"Question": f"\"How old was Cher when she released her 1998 hit {italics}Believe{end}?\"",
+                "Answer": "52"},
+               {1: "60", 2: "56", 3: "52"}),
+              ({"Question": f"\"In {italics}Sesame Street{end}, what character's death was used to gently introduce "
+                            f"children to the sensitive topic?\"", "Answer": "Mr. Hooper"},
+               {1: "Gordon", 2: "Mr. Hooper", 3: "Susan"}),
+              ({"Question": "\"Who was the captain of the 1993 Montreal Canadiens team that won the Stanley Cup?\"",
+                "Answer": "Guy Carbonneau"},
+               {1: "Kirk Muller", 2: "Guy Carbonneau", 3: "Denis Savard"}),
+              ({"Question": f"\"What video game is played in the final round of the Video Armageddon tournament in the "
+                            f"1989 film {italics}The Wizard{end}?\"", "Answer": "Super Mario Bros. 3"},
+               {1: "Double Dragon", 2: "Super Mario Bros.", 3: "Super Mario Bros. 3"}),
+              ({"Question": "\"Freddie Mercury was born in what now-defunct African country?\"", "Answer": "Zanzibar"},
+               {1: "Zanzibar", 2: "Zaire", 3: "Rhodesia"})]
+
+    random.shuffle(trivia)
+    while trivia:
+        for trivia_question in trivia:
+            yield trivia_question
+
+
+def print_trivia_menu(trivia_question: dict, answer_menu: dict):
+    """
+
+    :precondition:
+    :postcondition:
+    :return:
+    """
+    print(f"\n{trivia_question["Question"]}\n")
+    for menu_number, answer_option in answer_menu.items():
+        print(f"\t{menu_number}. {answer_option}")
 
 
 def add_beneficial_insect(character: dict, insect: dict):
@@ -587,42 +658,6 @@ def is_ant_queen_found(character: dict, ant_queen: dict) -> bool:
                                                                       ant_queen["Y-coordinate"])
 
 
-def guessing_game(character: dict):
-    """
-    Ask the user to guess an integer between 1 and 5 inclusive.
-
-    If the user guesses incorrectly, the character loses 1 HP.
-
-    :param character: a dictionary with key 'Health' set to an integer
-    :precondition: character must be a dictionary with key 'Health' set to an integer
-    :postcondition: if the user guesses incorrectly, the character key 'Health' value is decreased by 1
-    """
-    lower = 1
-    upper = 5
-    secret_number = random.randint(lower, upper)
-    error_message = "Please enter an integer."
-    prompt = (f"\"I'm thinking of a number between {lower} and {upper} inclusive,\" the cat says. "
-              f"\"Can you guess what it is?\" ")
-
-    print("A dark grey cat sits at your feet and looks at you.")
-    while True:
-        guess = get_input_and_convert(error_message)
-
-        if guess == secret_number:
-            print("\n\"Correct!\" The cat loses interest and walks away.")
-            break
-
-        if guess < lower or guess > upper:
-            print(f"\nPlease enter an integer between {lower} and {upper} inclusive.")
-        else:
-            character["HP"] -= 1
-            print(f"\n\"The number was {secret_number}; how embarrassing for you.\"\n"
-                  f"The cat darts behind you and scampers up the wall to a small platform above the door.\n"
-                  f"It sits and looks down on you.\n"
-                  f"\n-1 HP\nYou now have {character["HP"]} health.")
-            break
-
-
 def game():
     """
     Create game components and start game loop.
@@ -635,6 +670,7 @@ def game():
     board = make_board(rows, columns)
     ant_queen = make_ant_queen(rows, columns)
     ant_queen_found = False
+    questions = get_trivia_questions()
 
     name = input(f"You open your eyes. What's your {colours["blue"]}name{colours["end"]}? ")
     character = make_character(name)
@@ -647,9 +683,9 @@ def game():
     while is_alive(character) and not ant_queen_found:
         print_board(board, character)
         print_status(character)
-        directions_menu, directions_error_message = get_directions_menu()
+        directions_menu = get_directions_menu()
         print_directions_menu(directions_menu)
-        direction = get_user_choice(directions_menu, directions_error_message)
+        direction = get_user_choice(directions_menu)
         valid_move = validate_move(board, character, direction)
 
         if valid_move:
@@ -673,8 +709,8 @@ def game():
                 fight_aphids(character, aphids)
             elif insect_spot_available(character) and there_are_beneficial_insects():
                 insect = make_insect(character)
-                if answer_insect_riddle(character, insect):
-                    print(f"Riddle answered correctly! Add {insect}")
+                trivia_question, answer_menu = next(questions)
+                if answer_insect_trivia(character, insect, trivia_question, answer_menu):
                     add_beneficial_insect(character, insect)
 
             if character_has_levelled(character):
