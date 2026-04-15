@@ -33,7 +33,7 @@ def ant_encounter_text(ant: dict):
         "Ant Queen": [
             f"The {colours["red"]}{ant_type}{colours["end"]} towers above you and flaps her giant wings. She is not "
             f"happy.\n",
-            f"The {colours["red"]}{ant_type}{colours["end"]} raises her head and spreads her wings. She is much bigger"
+            f"The {colours["red"]}{ant_type}{colours["end"]} raises her head and spreads her wings. She is much bigger "
             f"than the other ants.\n"]
     }
 
@@ -54,7 +54,7 @@ def ant_encounter_text(ant: dict):
         "Ant Queen": [
             f"\"How dare you slay our precious honeydew poopers!\", the {colours["red"]}{ant_type}{colours["end"]} "
             f"booms. \"So much delicious nutrition, gone forever.\"",
-            f"\"Ugh! Dummies! Do I have to do everything myself?\", the {colours["red"]}{ant_type}{colours["end"]}"
+            f"\"Ugh! Dummies! Do I have to do everything myself?\", the {colours["red"]}{ant_type}{colours["end"]} "
             f"rolls her eyes and advances towards you."]
     }
 

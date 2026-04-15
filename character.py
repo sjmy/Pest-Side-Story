@@ -218,11 +218,18 @@ def level_up_character(character: dict):
     >>> player["Level"]
     2
     """
+    colours = ansi_colours()
     character["Level"] += 1
     character["Max HP"] += 5
     character["HP"] = character["Max HP"]
-    print(f"Level up! You are now level {character["Level"]}! The mysterious power of the garden gives you extra "
-          f"strength! HP: {character["HP"]}/{character["Max HP"]}")
+    hp = character["HP"]
+    max_hp = character["Max HP"]
+    level = character["Level"]
+
+    print(f"{colours["bright_white"]}Level up!{colours["end"]}You are now {colours["bright_white"]}Level "
+          f"{colours["end"]}{colours["bright_cyan"]}{level}{colours["end"]}!\nThe mysterious power of the garden gives "
+          f"you extra strength! {colours["bright_white"]}HP{colours["end"]}: {colours["bright_green"]}{hp}"
+          f"{colours["end"]}/{colours["bright_green"]}{max_hp}{colours["end"]}")
 
 
 def choose_target(character: dict) -> dict:

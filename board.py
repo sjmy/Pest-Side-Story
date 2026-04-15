@@ -157,7 +157,6 @@ def print_board(board: dict, character: dict):
                 print(" ", end="")
 
 
-
 def describe_current_location(board: dict, character: dict):
     """
     Use the character's X and Y coordinates to retrieve and print the description about that location on the board.

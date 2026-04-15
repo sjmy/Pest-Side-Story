@@ -149,7 +149,7 @@ def get_attack_value(attacker: dict, character: dict) -> int:
                     remove_item(character, item)
         else:
             attacker["Remaining"] = uses_remaining
-    print(f"{colours["blue"]}{attacker_name}{colours["end"]} Attack! ", end="")
+    print(f"{colours["blue"]}{attacker_name}{colours["end"]} Attack!")
     return attack_value
 
 
@@ -177,10 +177,9 @@ def attack_target(target: dict, attack: int, character: dict):
         target["HP"] -= attack
         if target["HP"] > 0:
             print(f"{attack_colour}{target["Name"]}{colours["end"]} loses {attack} HP.")
-        else:
+        elif attack_colour == colours["blue"]:
             print(f"{attack_colour}{target["Name"]}{colours["end"]} is dead.")
-            if attack_colour == colours["blue"]:
-                remove_beneficial_insect(character, target)
+            remove_beneficial_insect(character, target)
 
 
 def fight_ant(character: dict, ant: dict):
@@ -215,7 +214,7 @@ def fight_ant(character: dict, ant: dict):
         ant_attack_dialogue(ant)
         if ant_type == "Farmer Ant":
             break
-        print(f"\nThe {colours["red"]}{ant_type}{colours["end"]} attacks! ", end="")
+        print(f"\nThe {colours["red"]}{ant_type}{colours["end"]} attacks!")
         attack_target(attacker, ant["Attack"], character)
         fight_round += 1
 
@@ -382,19 +381,20 @@ def get_item(character: dict):
     character_items = character["Items"]
     character_item_names = [item["Name"] for item in character_items]
 
+    print()
     if "Garden Shears" not in character_item_names:
         garden_shears = make_garden_shears()
         character["Items"].append(garden_shears)
         print(f"{colours["blue"]}{character["Name"]}{colours["end"]} has acquired "
-              f"{colours["blue"]}{garden_shears["Name"]}{colours["end"]}! Somehow the "
+              f"{colours["blue"]}{garden_shears["Name"]}{colours["end"]}!\nSomehow the "
               f"{colours["blue"]}{garden_shears["Name"]}{colours["end"]} are the perfect size for you.")
     elif "Diatomaceous Earth" not in character_item_names:
         diatomaceous_earth = make_diatomaceous_earth()
         character["Items"].append(diatomaceous_earth)
         print(f"{colours["blue"]}{character["Name"]}{colours["end"]} has acquired "
-              f"{colours["blue"]}{diatomaceous_earth["Name"]}{colours["end"]}! The fossilized remains of ancient algae "
-              f"can be used to wear away the exoskeletons of {colours["red"]}Aphids{colours["end"]} and "
-              f"{colours["red"]}Ants{colours["end"]}, \ndehydrating them instantly. Looks like there's enough for "
+              f"{colours["blue"]}{diatomaceous_earth["Name"]}{colours["end"]}!\nThe fossilized remains of ancient algae"
+              f" can be used to wear away the exoskeletons of {colours["red"]}Aphids{colours["end"]} and "
+              f"{colours["red"]}Ants{colours["end"]}, dehydrating them instantly.\nLooks like there's enough for "
               f"{colours["blue"]}three uses{colours["end"]} here.")
 
 
@@ -678,14 +678,13 @@ def game():
                     add_beneficial_insect(character, insect)
 
             if character_has_levelled(character):
-                print("Level up!")
                 level_up_character(character)
         else:
             print("You cannot go that way. Try again.")
 
     if ant_queen_found:
         fight_ant(character, ant_queen)
-        print(f"{colours["bright_cyan"]}CONGRATULATIONS!{colours["end"]}\n\nYou defeated the {colours["red"]}"
+        print(f"{colours["bright_cyan"]}\nCONGRATULATIONS!{colours["end"]}\n\nYou defeated the {colours["red"]}"
               f"{ant_queen["Name"]}{colours["end"]}!\n\nThank you for playing {colours["bright_green"]}PEST SIDE STORY!"
               f"{colours["end"]}")
     else:
