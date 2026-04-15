@@ -146,7 +146,7 @@ def get_attack_value(attacker: dict, character: dict) -> int:
         if uses_remaining == 0:
             for item in character["Items"]:
                 if item["Name"] == "Diatomaceous Earth":
-                    character["Items"].remove(item)
+                    remove_item(character, item)
         else:
             attacker["Remaining"] = uses_remaining
     print(f"{colours["blue"]}{attacker_name}{colours["end"]} Attack! ", end="")
@@ -172,7 +172,7 @@ def attack_target(target: dict, attack: int, character: dict):
 
     if target["Name"] in ["Garden Shears", "Diatomaceous Earth"]:
         print(f"{attack_colour}{target["Name"]}{colours["end"]} is destroyed.")
-        character["Items"].remove(target)
+        remove_item(character, target)
     else:
         target["HP"] -= attack
         if target["HP"] > 0:
@@ -230,11 +230,12 @@ def fight_aphids(character: dict, aphids: list):
     """
     Fight aphids.
 
-    :param character: a dictionary with key 'Level' set to an integer and key 'Beneficial Insects' set to a list
-    :param aphids:
-    :precondition: character must be a dictionary with key 'Level' set to an integer and key 'Beneficial Insects' set to
-                   a list
-    :postcondition: choose a random number of aphids between 1 and 4 inclusive, describe their deaths, and collect xp
+    :param character: a dictionary with key 'Name'
+    :param aphids: a list of dictionaries, each with key 'Name'
+    :precondition: character must be a dictionary with key 'Name'
+    :precondition: aphids must be a list of dictionaries, each with key 'Name'
+    :postcondition: execute a battle loop that calls encounter and attack text, attack and xp collection functions for
+                    each aphid
     """
     colours = ansi_colours()
 
@@ -261,8 +262,12 @@ def fight_aphids(character: dict, aphids: list):
 
 def throw_diatomaceous_earth():
     """
+    Reduce the remaining uses of the diatomaceous earth object by 1.
 
-    :return:
+    Uses a generator to yield the remaining uses of this instance of diatomaceous earth.
+
+    :postcondition: set the uses to 3, and reduce uses by 1 and yield the remaining uses every time this function is
+                    called
     """
     uses = 3
     while uses > 0:
@@ -272,8 +277,12 @@ def throw_diatomaceous_earth():
 
 def make_diatomaceous_earth() -> dict:
     """
+    Create a diatomaceous earth item.
 
-    :return:
+    :postcondition: create a dictionary with key 'Name' set to 'Diatomaceous Earth', key 'Attack' set to 4, key
+                    'Remaining' set to 3, and key 'Throw' set to throw_diatomaceous_earth()
+    :return: a dictionary with key 'Name' set to 'Diatomaceous Earth', key 'Attack' set to 4, key 'Remaining' set to 3,
+             and key 'Throw' set to throw_diatomaceous_earth()
     """
     throw = throw_diatomaceous_earth()
     return {"Name": "Diatomaceous Earth", "Attack": 4, "Remaining": 3, "Throw": throw}
@@ -281,8 +290,10 @@ def make_diatomaceous_earth() -> dict:
 
 def make_garden_shears() -> dict:
     """
+    Create a garden shears item.
 
-    :return:
+    :postcondition: create a dictionary with key 'Name' set to 'Garden Shears' and key 'Attack' set to 3
+    :return: a dictionary with key 'Name' set to 'Garden Shears' and key 'Attack' set to 3
     """
     return {"Name": "Garden Shears", "Attack": 3}
 
@@ -345,6 +356,7 @@ def there_are_items(character: dict) -> bool:
 
     There is a 66% chance of encountering an item.
 
+    :param character: a dictionary with key 'Items' set to a list
     :postcondition: ensure that an item is encountered 66% of the time if the character has fewer than two items
     :return: whether an item has been encountered, as a boolean
     """
@@ -384,6 +396,22 @@ def get_item(character: dict):
               f"can be used to wear away the exoskeletons of {colours["red"]}Aphids{colours["end"]} and "
               f"{colours["red"]}Ants{colours["end"]}, \ndehydrating them instantly. Looks like there's enough for "
               f"{colours["blue"]}three uses{colours["end"]} here.")
+
+
+def remove_item(character: dict, item: dict):
+    """
+    Remove item from character's 'Items' list.
+
+    :param character: a dictionary with key 'Items' set to a list
+    :param item: a dictionary with key 'Name' set to either 'Garden Shears' or 'Diatomaceous Earth'
+    :precondition: character must be a dictionary with key 'Items' set to a list
+    :precondition: item must be a dictionary with key 'Name' set to either 'Garden Shears' or 'Diatomaceous Earth'
+    :postcondition: remove item from the character's 'Items' list, if it exists
+    """
+    try:
+        character["Items"].remove(item)
+    except ValueError:
+        f"{character["Name"]} does not have {item["Name"]}."
 
 
 def make_ant(character: dict) -> dict:
