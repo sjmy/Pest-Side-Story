@@ -39,12 +39,18 @@ def main():
     colours = ansi_colours()
 
     print(f"{colours["red"]}Red{colours["end"]}")
+    print(f"{colours["bright_red"]}Bright Red{colours["end"]}")
     print(f"{colours["green"]}Green{colours["end"]}")
+    print(f"{colours["bright_green"]}Bright Green{colours["end"]}")
     print(f"{colours["yellow"]}Yellow{colours["end"]}")
+    print(f"{colours["bright_yellow"]}Yellow{colours["end"]}")
     print(f"{colours["blue"]}Blue{colours["end"]}")
     print(f"{colours["magenta"]}Magenta{colours["end"]}")
+    print(f"{colours["bright_magenta"]}Bright Magenta{colours["end"]}")
     print(f"{colours["cyan"]}Cyan{colours["end"]}")
+    print(f"{colours["bright_cyan"]}Bright Cyan{colours["end"]}")
     print(f"{colours["white"]}White{colours["end"]}")
+    print(f"{colours["bright_white"]}Bright White{colours["end"]}")
 
 
 if __name__ == "__main__":

@@ -29,7 +29,13 @@ def ant_encounter_text(ant: dict):
         "Queen's Guard Ant": [
             f"The {colours["red"]}{ant_type}{colours["end"]} has been waiting for you.\n",
             f"The {colours["red"]}{ant_type}{colours["end"]} stops you in your tracks and looks at you with vacant "
-            f"eyes.\n"]}
+            f"eyes.\n"],
+        "Ant Queen": [
+            f"The {colours["red"]}{ant_type}{colours["end"]} towers above you and flaps her giant wings. She is not "
+            f"happy.\n",
+            f"The {colours["red"]}{ant_type}{colours["end"]} raises her head and spreads her wings. She is much bigger"
+            f"than the other ants.\n"]
+    }
 
     encounter_dialogue = {
         "Farmer Ant": [
@@ -44,7 +50,13 @@ def ant_encounter_text(ant: dict):
             f"Attack!!\""],
         "Queen's Guard Ant": [
             f"\"For the Queen!\", the {colours["red"]}{ant_type}{colours["end"]} squeals as it charges towards you.",
-            f"The {colours["red"]}{ant_type}{colours["end"]} stares at you."]}
+            f"The {colours["red"]}{ant_type}{colours["end"]} stares at you."],
+        "Ant Queen": [
+            f"\"How dare you slay our precious honeydew poopers!\", the {colours["red"]}{ant_type}{colours["end"]} "
+            f"booms. \"So much delicious nutrition, gone forever.\"",
+            f"\"Ugh! Dummies! Do I have to do everything myself?\", the {colours["red"]}{ant_type}{colours["end"]}"
+            f"rolls her eyes and advances towards you."]
+    }
 
     print(random.choice(encounter_text[ant_type]))
     print(random.choice(encounter_dialogue[ant_type]))
@@ -76,6 +88,15 @@ def ant_attack_dialogue(ant: dict):
         "\"For the Queen!\"",
         "\"Long live the Queen!\""
     ]
+    ant_queen_dialogue = [
+        "\"Don't stop me now!\"",
+        "\"Under pressure!\"",
+        "\"We are the champions!\"",
+        "\"Another one bites the dust!\"",
+        "\"I'm a killer queen!\"",
+        "\"We will rock you!\"",
+        "\"I want to break free!\""
+    ]
 
     if ant_type == "Farmer Ant":
         print(random.choice(farmer_ant_dialogue),
@@ -85,6 +106,8 @@ def ant_attack_dialogue(ant: dict):
         print(random.choice(soldier_ant_dialogue), end="")
     if ant_type == "Queen's Guard Ant":
         print(random.choice(queens_guard_ant_dialogue), end="")
+    if ant_type == "Ant Queen":
+        print(random.choice(ant_queen_dialogue), end="")
 
 
 def aphid_encounter_text():

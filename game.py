@@ -167,7 +167,7 @@ def attack_target(target: dict, attack: int, character: dict):
     colours = ansi_colours()
     attack_colour = colours["red"]
 
-    if target["Name"] not in ["Aphid", "Farmer Ant", "Soldier Ant", "Queen's Guard Ant"]:
+    if target["Name"] not in ["Aphid", "Farmer Ant", "Soldier Ant", "Queen's Guard Ant", "Ant Queen"]:
         attack_colour = colours["blue"]
 
     if target["Name"] in ["Garden Shears", "Diatomaceous Earth"]:
@@ -201,7 +201,10 @@ def fight_ant(character: dict, ant: dict):
     ant_type = ant.get("Name", "Farmer Ant")
     fight_round = 1
 
-    print(f"\n{colours["yellow"]}=== FIGHT THE ANT! ==={colours["end"]}")
+    if ant_type == "Ant Queen":
+        print(f"\n{colours["bright_magenta"]}=== FIGHT THE ANT QUEEN! ==={colours["end"]}")
+    else:
+        print(f"\n{colours["yellow"]}=== FIGHT THE ANT! ==={colours["end"]}")
     ant_encounter_text(ant)
 
     while is_alive(character) and is_alive(ant):
@@ -641,7 +644,6 @@ def game():
                     break
                 fight_aphids(character, aphids)
             elif insect_spot_available(character) and there_are_beneficial_insects():
-                print(f"Insect spot available! Current beneficial insects: {character["Beneficial Insects"]}")
                 insect = make_insect(character)
                 if answer_insect_riddle(character, insect):
                     print(f"Riddle answered correctly! Add {insect}")
@@ -654,8 +656,10 @@ def game():
             print("You cannot go that way. Try again.")
 
     if ant_queen_found:
-        print("There's an exit sign above a door on the south wall. You walk towards it and cautiously open it.\n"
-              "\nCongratulations! You escaped!")
+        fight_ant(character, ant_queen)
+        print(f"{colours["bright_cyan"]}CONGRATULATIONS!{colours["end"]}\n\nYou defeated the {colours["red"]}"
+              f"{ant_queen["Name"]}{colours["end"]}!\n\nThank you for playing {colours["bright_green"]}PEST SIDE STORY!"
+              f"{colours["end"]}")
     else:
         print("\nGame over! You ran out of HP.")
 
