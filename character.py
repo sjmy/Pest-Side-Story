@@ -90,9 +90,9 @@ def print_status(character: dict):
     yield
     print(f"{colours["bright_white"]}Name{colours["end"]}: {colours["blue"]}{name}{colours["end"]}")
     yield
-    print(f"{colours["bright_white"]}Level{colours["end"]}: {colours["bright_cyan"]}{level}{colours["end"]} | "
+    print(f"{colours["bright_white"]}Level{colours["end"]}: {colours["bright_cyan"]}{level}{colours["end"]}\t|\t"
           f"{colours["bright_white"]}HP{colours["end"]}: {colours["bright_green"]}{hp}{colours["end"]}/"
-          f"{colours["bright_green"]}{max_hp}{colours["end"]} | {colours["bright_white"]}XP{colours["end"]}: "
+          f"{colours["bright_green"]}{max_hp}{colours["end"]}\t|\t{colours["bright_white"]}XP{colours["end"]}: "
           f"{colours["bright_magenta"]}{xp}{colours["end"]}", end=" ")
 
     if character["Level"] == 1:
@@ -113,12 +113,12 @@ def print_status(character: dict):
         yield
     for item in items:
         if item["Name"] == "Diatomaceous Earth":
-            print(f"{colours["bright_white"]}{item["Name"]}{colours["end"]}:\t{colours["bright_white"]}Attack"
-                  f"{colours["end"]}: {colours["bright_red"]}{item["Attack"]}{colours["end"]} | "
+            print(f"{colours["bright_white"]}{item["Name"]}{colours["end"]}\t|\t{colours["bright_white"]}Attack: "
+                  f"{colours["end"]}{colours["bright_red"]}{item["Attack"]}{colours["end"]}\t|\t"
                   f"{colours["bright_white"]}Remaining uses{colours["end"]}: {colours["bright_cyan"]}"
                   f"{item["Remaining"]}{colours["end"]}")
         else:
-            print(f"{colours["bright_white"]}{item["Name"]}{colours["end"]}:\t\t{colours["bright_white"]}Attack"
+            print(f"{colours["bright_white"]}{item["Name"]}{colours["end"]}\t\t\t|\t{colours["bright_white"]}Attack"
                   f"{colours["end"]}: {colours["bright_red"]}{item["Attack"]}{colours["end"]}")
         yield
 
@@ -129,9 +129,9 @@ def print_status(character: dict):
         print(f"{colours["bright_yellow"]}BENEFICIAL INSECT FRIENDS{colours["end"]}")
         yield
     for friend in insect_friends:
-        print(f"{colours["bright_white"]}{friend["Name"]}{colours["end"]} | {colours["bright_white"]}HP"
+        print(f"{colours["bright_white"]}{friend["Name"]}{colours["end"]}\t|\t{colours["bright_white"]}HP"
               f"{colours["end"]}: {colours["bright_green"]}{friend["HP"]}{colours["end"]}/"
-              f"{colours["bright_green"]}{friend["Max HP"]}{colours["end"]} | {colours["bright_white"]}Attack"
+              f"{colours["bright_green"]}{friend["Max HP"]}{colours["end"]}\t|\t{colours["bright_white"]}Attack"
               f"{colours["end"]}: {colours["bright_red"]}{friend["Attack"]}{colours["end"]}")
         yield
 

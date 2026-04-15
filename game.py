@@ -177,6 +177,10 @@ def attack_target(target: dict, attack: int, character: dict):
         target["HP"] -= attack
         if target["HP"] > 0:
             print(f"{attack_colour}{target["Name"]}{colours["end"]} loses {attack} HP.")
+        else:
+            print(f"{attack_colour}{target["Name"]}{colours["end"]} is dead.")
+            if attack_colour == colours["blue"]:
+                remove_beneficial_insect(character, target)
 
 
 def fight_ant(character: dict, ant: dict):
@@ -500,6 +504,21 @@ def add_beneficial_insect(character: dict, insect: dict):
     :postcondition: add insect to the character's 'Beneficial Insects' list
     """
     character["Beneficial Insects"].append(insect)
+
+
+def remove_beneficial_insect(character: dict, dead_insect: dict):
+    """
+    Remove the dead beneficial insect from a character's 'Beneficial Insects' list.
+
+    :param character: a dictionary with key 'Beneficial Insects' set to a list
+    :param dead_insect: a dictionary
+    :precondition: character must be a dictionary with key 'Beneficial Insects' set to a list
+    :precondition: dead_insect must be a dictionary
+    :postcondition: remove dead_insect from the character's 'Beneficial Insects' list
+    """
+    for insect in character["Beneficial Insects"]:
+        if insect["Name"] == dead_insect["Name"]:
+            character["Beneficial Insects"].remove(dead_insect)
 
 
 def guessing_game(character: dict):
