@@ -119,10 +119,13 @@ def print_board(board: dict, character: dict):
             print(f"{colours["white"]}|{colours["end"]}", end="")
 
         if (row, col) == character_position:
+            print(f"{colours["blue"]}{character["Name"][0]}{colours["end"]}", end="")
             if col == columns - 1:
-                print(f"{colours["blue"]}{character["Name"][0]}{colours["end"]}")
-            else:
-                print(f"{colours["blue"]}{character["Name"][0]}{colours["end"]}", end="")
+                print("|  ", end="")
+                try:
+                    next(status_line)
+                except StopIteration:
+                    print()
             continue
 
         if row == 4 and board["Level 1 Border"] == True:
