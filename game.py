@@ -8,7 +8,7 @@ with a cat. If the character loses the guessing game, they lose 1 HP.
 """
 
 from colours import ansi_colours
-from board import make_board, print_board, describe_current_location, validate_move, check_if_goal_attained
+from board import make_board, print_board, describe_current_location, validate_move
 from character import (make_character, print_status, move_character, character_has_levelled, level_up_character,
                        is_alive)
 from text import ant_encounter_text, ant_attack_dialogue, aphid_encounter_text, aphid_death_verb
@@ -521,6 +521,41 @@ def remove_beneficial_insect(character: dict, dead_insect: dict):
             character["Beneficial Insects"].remove(dead_insect)
 
 
+def make_ant_queen(rows: int, columns: int) -> dict:
+    """
+    Create the Ant Queen and set her coordinates to a random position in the last row of the board.
+
+    :param rows: a positive, non-zero integer
+    :param columns: a positive, non-zero integer
+    :precondition: rows and columns must be a positive, non-zero integer
+    :postcondition: create the Ant Queen dictionary with key 'Name' set to 'Ant Queen', 'HP' and 'Max HP' set to 25,
+                    'Attack' set to 10, 'X-coordinate' set to the last row, and 'Y-coordinate' set to a random position
+                    in the last row
+    :return: a dictionary with key 'Name' set to 'Ant Queen', 'HP' and 'Max HP' set to 25, 'Attack' set to 10,
+             'X-coordinate' set to the last row, and 'Y-coordinate' set to a random position in the last row
+    """
+    row = rows - 1
+    column = random.randint(0, columns - 1)
+    return {"Name": "Ant Queen", "HP": 25, "Max HP": 25, "Attack": 10, "X-coordinate": row, "Y-coordinate": column}
+
+
+def is_ant_queen_found(character: dict, ant_queen: dict) -> bool:
+    """
+    Check if the character has found the Ant Queen.
+
+    :param ant_queen: a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when combined into a
+                      tuple represent a location that exists on the board
+    :param character: a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when combined into a
+                      tuple represent a location that exists on the board
+    :precondition: ant_queen and character must be a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to
+                   integers that when combined into a tuple represent a location that exists on the board
+    :postcondition: check whether the character has found the Ant Queen
+    :return: whether the character has found the Ant Queen, as a boolean
+    """
+    return (character["X-coordinate"], character["Y-coordinate"]) == (ant_queen["X-coordinate"],
+                                                                      ant_queen["Y-coordinate"])
+
+
 def guessing_game(character: dict):
     """
     Ask the user to guess an integer between 1 and 5 inclusive.
@@ -567,7 +602,8 @@ def game():
     rows = 10
     columns = 10
     board = make_board(rows, columns)
-    achieved_goal = False
+    ant_queen = make_ant_queen(rows, columns)
+    ant_queen_found = False
 
     name = input(f"You open your eyes. What's your {colours["blue"]}name{colours["end"]}? ")
     character = make_character(name)
@@ -577,7 +613,7 @@ def game():
           f"square with a red 'X' and scribbled 'YOU ARE HERE' next to it. The bottom right square is\n"
           f"hastily circled with the same red marker. Next to it, another message: 'GO HERE TO ESCAPE'")
 
-    while is_alive(character) and not achieved_goal:
+    while is_alive(character) and not ant_queen_found:
         print_board(board, character)
         print_status(character)
         directions_menu, directions_error_message = get_directions_menu()
@@ -588,9 +624,9 @@ def game():
         if valid_move:
             move_character(character, direction)
             describe_current_location(board, character)
-            achieved_goal = check_if_goal_attained(rows, columns, character)
+            ant_queen_found = is_ant_queen_found(character, ant_queen)
 
-            if achieved_goal:
+            if ant_queen_found:
                 break
 
             if there_are_items(character):
@@ -617,7 +653,7 @@ def game():
         else:
             print("You cannot go that way. Try again.")
 
-    if achieved_goal:
+    if ant_queen_found:
         print("There's an exit sign above a door on the south wall. You walk towards it and cautiously open it.\n"
               "\nCongratulations! You escaped!")
     else:

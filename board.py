@@ -252,30 +252,3 @@ def validate_move(board: dict, character: dict, direction: str) -> bool:
     if user_location in board.keys():
         return True
     return False
-
-
-def check_if_goal_attained(rows: int, columns: int, character: dict) -> bool:
-    """
-    Check if the character has reached the bottom right of the board.
-
-    :param rows: a positive, non-zero integer
-    :param columns: a positive, non-zero integer
-    :param character: a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when combined into a
-                      tuple represent a location that exists in board
-    :precondition: rows and columns must be positive and non-zero integers
-    :precondition: character must be a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when
-                   combined into a tuple represent a location that exists in board
-    :postcondition: check whether the character has reached the bottom right corner of the board
-    :return: whether the character has reached the bottom right corner of the board, as a boolean
-
-    >>> board_rows = 5
-    >>> board_columns = 5
-    >>> player = {"X-coordinate": 3, "Y-coordinate": 4}
-    >>> check_if_goal_attained(board_rows, board_columns, player)
-    False
-
-    >>> player = {"X-coordinate": 4, "Y-coordinate": 4}
-    >>> check_if_goal_attained(board_rows, board_columns, player)
-    True
-    """
-    return (character["X-coordinate"], character["Y-coordinate"]) == (rows - 1, columns - 1)
