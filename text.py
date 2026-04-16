@@ -211,17 +211,36 @@ def get_trivia_questions() -> Generator[tuple[dict, dict]]:
             yield trivia_question
 
 
-def print_attack_menu(menu: dict):
+def get_directions_menu() -> dict:
     """
 
     :return:
     """
-    print("Choose attack:\n")
-    for menu_number, option in menu.items():
-        if menu_number == 1:
-            print(f"\t{menu_number}. Use Fists")
-            continue
-        print(f"\t{menu_number}. {option["Name"]} Attack")
+    directions_menu = {1: "North", 2: "South", 3: "East", 4: "West"}
+    return directions_menu
+
+
+def get_attack_menu(character: dict) -> dict:
+    """
+
+    :param character:
+    :precondition:
+    :postcondition:
+    :return:
+    """
+    character_items = character.get("Items", [])
+    character_insects = character.get("Beneficial Insects", [])
+    menu = {1: character}
+
+    if len(character_items) > 0:
+        for menu_number, item in enumerate(character_items, len(menu) + 1):
+            menu[menu_number] = item
+
+    if len(character_insects) > 0:
+        for menu_number, insect in enumerate(character_insects, len(menu) + 1):
+            menu[menu_number] = insect
+
+    return menu
 
 
 def print_directions_menu(menu: dict):
@@ -234,6 +253,19 @@ def print_directions_menu(menu: dict):
     print("\nWhere would you like to go?\n")
     for menu_number, direction in menu.items():
         print(f"\t{menu_number}. {direction}")
+
+
+def print_attack_menu(menu: dict):
+    """
+
+    :return:
+    """
+    print("Choose attack:\n")
+    for menu_number, option in menu.items():
+        if menu_number == 1:
+            print(f"\t{menu_number}. Use Fists")
+            continue
+        print(f"\t{menu_number}. {option["Name"]} Attack")
 
 
 def print_trivia_menu(trivia_question: dict, answer_menu: dict):

@@ -12,44 +12,12 @@ from board import make_board, print_board, describe_current_location, validate_m
 from character import (make_character, print_status, move_character, character_has_levelled, level_up_character,
                        is_alive, get_character_name, remove_item, add_beneficial_insect, remove_beneficial_insect,
                        insect_spot_available)
-from creatures_and_items import make_garden_shears, make_diatomaceous_earth, make_ant_queen, is_ant_queen_found, \
-    there_are_items, there_are_aphids, make_aphid, there_are_ants, make_ant, there_are_beneficial_insects, make_insect
+from creatures_and_items import (make_ant_queen, is_ant_queen_found, there_are_items, there_are_aphids, make_aphid,
+                                 there_are_ants, make_ant, there_are_beneficial_insects, make_insect, get_item)
 from text import (ant_encounter_text, ant_attack_dialogue, aphid_encounter_text, aphid_death_verb,
                   insect_encounter_text, get_title, start_game, get_game_rules, get_trivia_questions, print_attack_menu,
-                  print_trivia_menu, print_directions_menu)
+                  print_trivia_menu, print_directions_menu, get_attack_menu, get_directions_menu)
 import random
-
-
-def get_directions_menu() -> dict:
-    """
-
-    :return:
-    """
-    directions_menu = {1: "North", 2: "South", 3: "East", 4: "West"}
-    return directions_menu
-
-
-def get_attack_menu(character: dict) -> dict:
-    """
-
-    :param character:
-    :precondition:
-    :postcondition:
-    :return:
-    """
-    character_items = character.get("Items", [])
-    character_insects = character.get("Beneficial Insects", [])
-    menu = {1: character}
-
-    if len(character_items) > 0:
-        for menu_number, item in enumerate(character_items, len(menu) + 1):
-            menu[menu_number] = item
-
-    if len(character_insects) > 0:
-        for menu_number, insect in enumerate(character_insects, len(menu) + 1):
-            menu[menu_number] = insect
-
-    return menu
 
 
 def get_user_choice(menu: dict):
@@ -253,33 +221,6 @@ def collect_xp(character: dict, creature: dict):
     xp = creature["Attack"] // 2 + 1
     character["XP"] += xp
     print(f"{colours["blue"]}{character["Name"]}{colours["end"]} gains {xp} XP.")
-
-
-def get_item(character: dict):
-    """
-
-    :param character:
-    :return:
-    """
-    colours = ansi_colours()
-    character_items = character["Items"]
-    character_item_names = [item["Name"] for item in character_items]
-
-    print()
-    if "Garden Shears" not in character_item_names:
-        garden_shears = make_garden_shears()
-        character["Items"].append(garden_shears)
-        print(f"{colours["blue"]}{character["Name"]}{colours["end"]} has acquired "
-              f"{colours["blue"]}{garden_shears["Name"]}{colours["end"]}!\nSomehow the "
-              f"{colours["blue"]}{garden_shears["Name"]}{colours["end"]} are the perfect size for you.")
-    elif "Diatomaceous Earth" not in character_item_names:
-        diatomaceous_earth = make_diatomaceous_earth()
-        character["Items"].append(diatomaceous_earth)
-        print(f"{colours["blue"]}{character["Name"]}{colours["end"]} has acquired "
-              f"{colours["blue"]}{diatomaceous_earth["Name"]}{colours["end"]}!\nThe fossilized remains of ancient algae"
-              f" can be used to wear away the exoskeletons of {colours["red"]}Aphids{colours["end"]} and "
-              f"{colours["red"]}Ants{colours["end"]}.\nLooks like there's enough for {colours["blue"]}three uses"
-              f"{colours["end"]} here.")
 
 
 def answer_insect_trivia(character: dict, insect: dict, trivia_question: dict, answer_menu: dict) -> bool:

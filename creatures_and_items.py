@@ -7,6 +7,7 @@ Creatures and items module containing all functions related to creation and exis
 
 import random
 from collections.abc import Generator
+from colours import ansi_colours
 
 
 def there_are_aphids() -> bool:
@@ -222,3 +223,30 @@ def throw_diatomaceous_earth() -> Generator[int]:
     while uses > 0:
         uses -= 1
         yield uses
+
+
+def get_item(character: dict):
+    """
+
+    :param character:
+    :return:
+    """
+    colours = ansi_colours()
+    character_items = character["Items"]
+    character_item_names = [item["Name"] for item in character_items]
+
+    print()
+    if "Garden Shears" not in character_item_names:
+        garden_shears = make_garden_shears()
+        character["Items"].append(garden_shears)
+        print(f"{colours["blue"]}{character["Name"]}{colours["end"]} has acquired "
+              f"{colours["blue"]}{garden_shears["Name"]}{colours["end"]}!\nSomehow the "
+              f"{colours["blue"]}{garden_shears["Name"]}{colours["end"]} are the perfect size for you.")
+    elif "Diatomaceous Earth" not in character_item_names:
+        diatomaceous_earth = make_diatomaceous_earth()
+        character["Items"].append(diatomaceous_earth)
+        print(f"{colours["blue"]}{character["Name"]}{colours["end"]} has acquired "
+              f"{colours["blue"]}{diatomaceous_earth["Name"]}{colours["end"]}!\nThe fossilized remains of ancient algae"
+              f" can be used to wear away the exoskeletons of {colours["red"]}Aphids{colours["end"]} and "
+              f"{colours["red"]}Ants{colours["end"]}.\nLooks like there's enough for {colours["blue"]}three uses"
+              f"{colours["end"]} here.")
