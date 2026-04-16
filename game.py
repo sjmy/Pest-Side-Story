@@ -12,7 +12,8 @@ from colours import ansi_colours
 from board import make_board, print_board, describe_current_location, validate_move, get_tile_descriptions
 from character import (make_character, print_status, move_character, character_has_levelled, level_up_character,
                        is_alive)
-from text import ant_encounter_text, ant_attack_dialogue, aphid_encounter_text, aphid_death_verb, insect_encounter_text
+from text import (ant_encounter_text, ant_attack_dialogue, aphid_encounter_text, aphid_death_verb,
+                  insect_encounter_text, get_title, start_game, get_game_rules)
 import random
 
 
@@ -673,13 +674,13 @@ def game():
     ant_queen_found = False
     questions = get_trivia_questions()
 
-    name = input(f"You open your eyes. What's your {colours["blue"]}name{colours["end"]}? ")
+    start_game()
+    name = input(f"\"What's your {colours["blue"]}name{colours["end"]}?\" ")
     character = make_character(name)
+    get_game_rules(character)
+    get_title()
 
     describe_current_location(board, character)
-    print(f"\nOn the wall to your left, there is a {rows}x{columns} grid. Someone has marked the top left\n"
-          f"square with a red 'X' and scribbled 'YOU ARE HERE' next to it. The bottom right square is\n"
-          f"hastily circled with the same red marker. Next to it, another message: 'GO HERE TO ESCAPE'")
 
     while is_alive(character) and not ant_queen_found:
         print_board(board, character)

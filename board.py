@@ -75,8 +75,8 @@ def get_tile_descriptions() -> Generator[str]:
         f"A giant {colours["bright_green"]}{random.choice(plants)}{colours["end"]} is before you.",
         f"You stand next to the massive {colours["bright_green"]}{random.choice(plants)}{colours["end"]} you planted a "
         f"few weeks ago. It smells delicious.",
-        f"The intoxicating scent of petrichor is everywhere. The fresh rain from last night glistens off the "
-        f"{colours["bright_green"]}{random.choice(plants)}{colours["end"]}.",
+        f"The fresh rain from last night glistens off the {colours["bright_green"]}{random.choice(plants)}"
+        f"{colours["end"]}. The intoxicating scent of petrichor is everywhere.",
         f"It's a {colours["bright_green"]}{random.choice(plants)}{colours["end"]}! They look strange from this "
         f"perspective.",
         f"A massive {colours["bright_green"]}{random.choice(plants)}{colours["end"]} greets you.",

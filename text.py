@@ -6,7 +6,7 @@ Text module containing functions related to the choosing and printing game text.
 """
 
 from colours import ansi_colours
-import random
+import random, time
 
 
 def ant_encounter_text(ant: dict):
@@ -84,7 +84,7 @@ def ant_attack_dialogue(ant: dict):
         f"\"This is why I joined the army!\" the {colours["red"]}{ant_type}{colours["end"]} squeals in delight."
     ]
     queens_guard_ant_dialogue = [
-        f"\"The Queen must be protected at all costs.\" the {colours["red"]}{ant_type}{colours["end"]} bellows.",
+        f"\"The Queen must be protected at all costs!\" the {colours["red"]}{ant_type}{colours["end"]} bellows.",
         f"\"For the Queen!\" the {colours["red"]}{ant_type}{colours["end"]} roars.",
         f"\"Long live the Queen!\" the {colours["red"]}{ant_type}{colours["end"]} howls."
     ]
@@ -165,3 +165,67 @@ def insect_encounter_text(character: dict):
                       f"something very important.\"",
                       ]
     print(random.choice(encounter_text))
+
+
+def start_game():
+    """
+
+    :return:
+    """
+    colours = ansi_colours()
+    time.sleep(1)
+    print("\"Hey! Wake up! We need your help!\"\n")
+    input("Press ENTER")
+    print(f"\nYou open your eyes.\nYou're cold, wet, and muddy.\nYou're laying in dirt, but the sun is shining down on "
+          f"you through the leaves of a huge, strange looking tree.\n\nIs it a tree? Where are you?\n")
+    input("Press ENTER")
+    print(f"\n\"Is that {colours["bright_green"]}broccoli{colours["end"]}?\" you wonder aloud.\n")
+    print(f"\"Yes!\" A voice murmurs to your left. You look to see a giant {colours["blue"]}Earthworm{colours["end"]}!")
+    print(f"\"I can't see your expression but I assume you're shocked. It's normal. Let's move past it,\" "
+          f"the {colours["blue"]}Earthworm{colours["end"]} states matter-of-factly.\n")
+
+
+def get_game_rules(character: dict):
+    """
+
+    :param character:
+    :return:
+    """
+    colours = ansi_colours()
+    name = character["Name"]
+    print(f"\n\"Ok, listen up {colours["blue"]}{name}{colours["end"]}. You've been shrunken down to our size to help "
+          f"us fight an {colours["red"]}Aphid{colours["end"]} infestation in your garden.\"\n\"They're being farmed by "
+          f"the {colours["red"]}Ants{colours["end"]}, led by the evil {colours["bright_magenta"]}Ant Queen"
+          f"{colours["end"]}.\"\n\"Rumour has it she lives {colours["bright_magenta"]}somewhere along the south wall"
+          f"{colours["end"]} of the garden.\"\n")
+    input("Press ENTER")
+    print(f"\n\"{colours["blue"]}{name}{colours["end"]}, your task is to defeat the {colours["bright_magenta"]}Ant "
+          f"Queen{colours["end"]}.\"\n\"Kill {colours["red"]}Aphids{colours["end"]} and {colours["red"]}Ants"
+          f"{colours["end"]} along the way using whatever you can find.\"\n\"You might bump into some of my "
+          f"{colours["blue"]}Beneficial Insect Friends{colours["end"]}.\"\n\"They're really into pop culture trivia, "
+          f"but they'll help you if you get their questions correct.\"\n"
+          f"\n\"That's all you need to know!\" The {colours["blue"]}Earthworm{colours["end"]} burrows into the soil and"
+          f" disappears.\n")
+    input("Press ENTER")
+    print(f"\n{colours["bright_cyan"]}WELCOME TO{colours["end"]}\n")
+
+
+def get_title():
+    """
+
+    :return:
+    """
+    colours = ansi_colours()
+    title = f"""{colours["green"]}                                             ▄▄         ▄▄              
+▀███▀▀▀██▄                 ██       ▄█▀▀▀█▄█ ██       ▀███              ▄█▀▀▀█▄█ ██                              
+  ██   ▀██▄                ██      ▄██    ▀█            ██             ▄██    ▀█ ██                              
+  ██   ▄██  ▄▄█▀██ ▄██▀████████    ▀███▄   ▀███    ▄█▀▀███   ▄▄█▀██    ▀███▄   ██████  ▄██▀██▄▀███▄███▀██▀   ▀██▀
+  ███████  ▄█▀   ████   ▀▀ ██        ▀█████▄ ██  ▄██    ██  ▄█▀   ██     ▀█████▄ ██   ██▀   ▀██ ██▀ ▀▀  ██   ▄█  
+  ██       ██▀▀▀▀▀▀▀█████▄ ██      ▄     ▀██ ██  ███    ██  ██▀▀▀▀▀▀   ▄     ▀██ ██   ██     ██ ██       ██ ▄█   
+  ██       ██▄    ▄█▄   ██ ██      ██     ██ ██  ▀██    ██  ██▄    ▄   ██     ██ ██   ██▄   ▄██ ██        ███    
+▄████▄      ▀█████▀██████▀ ▀████   █▀█████▀▄████▄ ▀████▀███▄ ▀█████▀   █▀█████▀  ▀████ ▀█████▀▄████▄      ▄█     
+                                                                                                        ▄█       
+                                                                                                      ██▀        
+{colours["end"]}"""
+    print(title)
+    input("Press ENTER\n")
