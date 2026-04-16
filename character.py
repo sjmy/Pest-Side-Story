@@ -266,3 +266,19 @@ def is_alive(character: dict) -> bool:
     False
     """
     return character["HP"] > 0
+
+
+def get_character_name() -> str:
+    """
+
+    :return:
+    """
+    colours = ansi_colours()
+
+    while True:
+        name = input(f"\"What's your {colours["blue"]}name{colours["end"]}?\" ")
+        if name == "":
+            print(f"Please enter at least one character for your name.")
+        else:
+            return name
+

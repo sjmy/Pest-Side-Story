@@ -92,7 +92,7 @@ def ant_attack_dialogue(ant: dict):
         f"\"Don't stop me now!\" the {colours["red"]}{ant_type}{colours["end"]} yells.",
         f"\"Under pressure!\" the {colours["red"]}{ant_type}{colours["end"]} chants.",
         f"\"We are the champions!\" the {colours["red"]}{ant_type}{colours["end"]} croons.",
-        f"\"Another one bites the dust!\"the {colours["red"]}{ant_type}{colours["end"]} taunts.",
+        f"\"Another one bites the dust!\" the {colours["red"]}{ant_type}{colours["end"]} taunts.",
         f"\"I'm a killer queen!\" the {colours["red"]}{ant_type}{colours["end"]} shouts egotistically.",
         f"\"We will rock you!\" the {colours["red"]}{ant_type}{colours["end"]} belts.",
         f"\"I want to break free!\" the {colours["red"]}{ant_type}{colours["end"]} pleads."

@@ -11,7 +11,7 @@ from collections.abc import Generator
 from colours import ansi_colours
 from board import make_board, print_board, describe_current_location, validate_move, get_tile_descriptions
 from character import (make_character, print_status, move_character, character_has_levelled, level_up_character,
-                       is_alive)
+                       is_alive, get_character_name)
 from text import (ant_encounter_text, ant_attack_dialogue, aphid_encounter_text, aphid_death_verb,
                   insect_encounter_text, get_title, start_game, get_game_rules)
 import random
@@ -675,7 +675,7 @@ def game():
     questions = get_trivia_questions()
 
     start_game()
-    name = input(f"\"What's your {colours["blue"]}name{colours["end"]}?\" ")
+    name = get_character_name()
     character = make_character(name)
     get_game_rules(character)
     get_title()
