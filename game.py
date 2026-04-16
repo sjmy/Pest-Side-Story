@@ -135,13 +135,13 @@ def get_attack_value(attacker: dict, character: dict) -> int:
     :return:
     """
     colours = ansi_colours()
-    attack_value = attacker["Attack"] * character["Level"]
+    attack_value = attacker["Attack"] * character["Level"] // 2
     attacker_name = attacker["Name"]
 
     if attacker is character:
         print("Use fists!")
         return character["Attack"] * character["Level"]
-    elif attacker["Name"] == "Diatomaceous Earth":
+    elif attacker_name == "Diatomaceous Earth":
         uses_remaining = next(attacker["Throw"])
         if uses_remaining == 0:
             for item in character["Items"]:
@@ -176,7 +176,9 @@ def attack_target(target: dict, attack: int, character: dict):
     else:
         target["HP"] -= attack
         if target["HP"] > 0:
-            print(f"{attack_colour}{target["Name"]}{colours["end"]} loses {attack} HP.\n")
+            print(f"{attack_colour}{target["Name"]}{colours["end"]} loses {attack} HP. {colours["bright_green"]}"
+                  f"{int(target["HP"])}{colours["end"]}/{colours["bright_green"]}{target["Max HP"]}{colours["end"]} "
+                  f"{colours["bright_white"]}HP{colours["end"]}")
         elif attack_colour == colours["blue"]:
             print(f"{attack_colour}{target["Name"]}{colours["end"]} is dead.")
             remove_beneficial_insect(character, target)
@@ -240,7 +242,7 @@ def fight_aphids(character: dict, aphids: list):
 
     fight_round = 1
 
-    print(f"\n{colours["yellow"]}=== FIGHT THE APHIDS! ==={colours["end"]}")
+    print(f"\n{colours["yellow"]}=== KILL THE APHIDS! ==={colours["end"]}")
     aphid_encounter_text()
 
     for aphid in aphids:
@@ -620,8 +622,9 @@ def remove_beneficial_insect(character: dict, dead_insect: dict):
     :postcondition: remove dead_insect from the character's 'Beneficial Insects' list
     """
     for insect in character["Beneficial Insects"]:
-        if insect["Name"] == dead_insect["Name"]:
+        if insect["Name"] == dead_insect["Name"] and dead_insect["HP"] < 1:
             character["Beneficial Insects"].remove(dead_insect)
+            break
 
 
 def make_ant_queen(rows: int, columns: int) -> dict:
@@ -722,9 +725,12 @@ def game():
 
     if ant_queen_found:
         fight_ant(character, ant_queen)
-        print(f"{colours["bright_cyan"]}\nCONGRATULATIONS!{colours["end"]}\n\nYou defeated the {colours["red"]}"
-              f"{ant_queen["Name"]}{colours["end"]}!\n\nThank you for playing {colours["bright_green"]}PEST SIDE STORY!"
-              f"{colours["end"]}")
+        if is_alive(character):
+            print(f"{colours["bright_cyan"]}\nCONGRATULATIONS!{colours["end"]}\n\nYou defeated the {colours["red"]}"
+                  f"{ant_queen["Name"]}{colours["end"]}!\n\nThank you for playing {colours["bright_green"]}"
+                  f"PEST SIDE STORY!{colours["end"]}")
+        else:
+            print(f"\nGame over! The {colours["red"]}{ant_queen["Name"]}{colours["end"]} killed you.")
     else:
         print("\nGame over! You ran out of HP.")
 
