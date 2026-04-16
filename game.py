@@ -9,7 +9,7 @@ with a cat. If the character loses the guessing game, they lose 1 HP.
 from collections.abc import Generator
 
 from colours import ansi_colours
-from board import make_board, print_board, describe_current_location, validate_move
+from board import make_board, print_board, describe_current_location, validate_move, get_tile_descriptions
 from character import (make_character, print_status, move_character, character_has_levelled, level_up_character,
                        is_alive)
 from text import ant_encounter_text, ant_attack_dialogue, aphid_encounter_text, aphid_death_verb, insect_encounter_text
@@ -667,7 +667,8 @@ def game():
     colours = ansi_colours()
     rows = 10
     columns = 10
-    board = make_board(rows, columns)
+    tile_descriptions = get_tile_descriptions()
+    board = make_board(rows, columns, tile_descriptions)
     ant_queen = make_ant_queen(rows, columns)
     ant_queen_found = False
     questions = get_trivia_questions()

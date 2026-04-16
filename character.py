@@ -226,7 +226,7 @@ def level_up_character(character: dict):
     max_hp = character["Max HP"]
     level = character["Level"]
 
-    print(f"{colours["bright_white"]}Level up!{colours["end"]} You are now {colours["bright_white"]}Level "
+    print(f"{colours["bright_white"]}\nLevel up!{colours["end"]} You are now {colours["bright_white"]}Level "
           f"{colours["end"]}{colours["bright_cyan"]}{level}{colours["end"]}!\nThe mysterious power of the garden gives "
           f"you extra strength! {colours["bright_white"]}HP{colours["end"]}: {colours["bright_green"]}{hp}"
           f"{colours["end"]}/{colours["bright_green"]}{max_hp}{colours["end"]}")

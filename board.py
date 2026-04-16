@@ -6,17 +6,19 @@ Board module containing all functions related to the board.
 """
 
 import random
+from collections.abc import Generator
 
 from character import print_status
 from colours import ansi_colours
 
 
-def make_board(rows: int, columns: int) -> dict:
+def make_board(rows: int, columns: int, tile_descriptions: Generator[str]) -> dict:
     """
     Create a 2D game board that is rows X columns where each coordinate contains a room description.
 
     :param rows: a positive, non-zero integer
     :param columns: a positive, non-zero integer
+    :param tile_descriptions:
     :precondition: rows and columns must be positive and non-zero integers
     :postcondition: pair each coordinate with a random room description from room_descriptions, add row and column
                     amounts to board
@@ -32,17 +34,6 @@ def make_board(rows: int, columns: int) -> dict:
     6
     """
     board = {}
-    room_descriptions = [
-        "You're in a small underground parking garage.",
-        "This room is full of well-cared for houseplants.",
-        "You're in a lush forested room. The air smells delicious.",
-        "A cool breeze wafts through an open window on your right.",
-        "You find yourself in a convenience store.",
-        "You're in an empty classroom.",
-        "You're standing in a very quiet library. The room is tiny, but the ceiling is at least a few stories high.",
-        "You're in a display bedroom at a furniture store. The bed looks really comfortable.",
-        "A shag-carpeted conversation pit occupies the centre of this dimly lit living room.",
-        "You're inside a humid greenhouse full of exotic tropical plants."]
 
     if type(rows) is not int or rows <= 0:
         raise ValueError("Rows must be a positive, non-zero integer.")
@@ -57,9 +48,62 @@ def make_board(rows: int, columns: int) -> dict:
 
     for row in range(rows):
         for col in range(columns):
-            board[(row, col)] = random.choice(room_descriptions)
+            board[(row, col)] = next(tile_descriptions)
 
     return board
+
+
+def get_tile_descriptions() -> Generator[str]:
+    """
+
+    :return:
+    """
+    colours = ansi_colours()
+    plants = ["cabbage plant", "sunflower", "nasturtium", "zinnia", "camellia", "dahlia", "young maple tree",
+              "bean stalk", "beet plant", "bok choy", "broccoli bush", "chard", "cucumber", "kale", "lettuce plant",
+              "stalk of okra", "rose bush", "spinach plant", "squash", "tomato plant"]
+    tile_descriptions = [
+        f"You stand on the ground beneath a {colours["bright_green"]}{random.choice(plants)}{colours["end"]}; it "
+        f"towers far above your head.",
+        f"You're at the foot of a {colours["bright_green"]}{random.choice(plants)}{colours["end"]}, their leaves "
+        f"forming a dense forest at your level.",
+        f"Underneath a giant {colours["bright_green"]}{random.choice(plants)}{colours["end"]}, you feel like you're in "
+        f"a jungle.",
+        f"You find yourself in the shadow of a {colours["bright_green"]}{random.choice(plants)}{colours["end"]}.",
+        f"A giant drop of water drenches you from above. You look up to see the lovely {colours["bright_green"]}"
+        f"{random.choice(plants)}{colours["end"]} you planted last year. Can't be too upset, I guess.",
+        f"A giant {colours["bright_green"]}{random.choice(plants)}{colours["end"]} is before you.",
+        f"You stand next to the massive {colours["bright_green"]}{random.choice(plants)}{colours["end"]} you planted a "
+        f"few weeks ago. It smells delicious.",
+        f"The intoxicating scent of petrichor is everywhere. The fresh rain from last night glistens off the "
+        f"{colours["bright_green"]}{random.choice(plants)}{colours["end"]}.",
+        f"It's a {colours["bright_green"]}{random.choice(plants)}{colours["end"]}! They look strange from this "
+        f"perspective.",
+        f"A massive {colours["bright_green"]}{random.choice(plants)}{colours["end"]} greets you.",
+        f"You find yourself next to a beautiful {colours["bright_green"]}{random.choice(plants)}{colours["end"]} "
+        f"towering above you.",
+        f"\"I didn't put much thought into how I planted everything, did I?\" you think to yourself as you stand in "
+        f"front of a {colours["bright_green"]}{random.choice(plants)}{colours["end"]}.",
+        f"Your feet are muddy as you trudge along next to a massive {colours["bright_green"]}{random.choice(plants)}"
+        f"{colours["end"]}.",
+        f"You stumble into the mud next to the biggest {colours["bright_green"]}{random.choice(plants)}"
+        f"{colours["end"]} you've ever seen.",
+        f"It's a {colours["bright_green"]}{random.choice(plants)}{colours["end"]}! A very, very large one.",
+        f"You stand in front of a super-sized {colours["bright_green"]}{random.choice(plants)}{colours["end"]}.",
+        f"The heavenly scent of a fresh {colours["bright_green"]}{random.choice(plants)}{colours["end"]} fills the "
+        f"air.",
+        f"\"I should plant more of these.\" You stand in awe of a {colours["bright_green"]}{random.choice(plants)}"
+        f"{colours["end"]} you planted this year for the first time.",
+        f"It's a {colours["bright_green"]}{random.choice(plants)}{colours["end"]} you planted last summer. Just 1000 "
+        f"times bigger than you've ever seen it.",
+        f"A {colours["bright_green"]}{random.choice(plants)}{colours["end"]}! One of your favourites.",
+        f"You stare up at a giant {colours["bright_green"]}{random.choice(plants)}{colours["end"]}. \"I should hike "
+        f"more.\""]
+
+    random.shuffle(tile_descriptions)
+    while tile_descriptions:
+        for description in tile_descriptions:
+            yield description
 
 
 def print_board(board: dict, character: dict):
