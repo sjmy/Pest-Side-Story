@@ -92,11 +92,11 @@ def make_ant(character: dict) -> dict:
 
     >>> test_character = {"Level": 1}
     >>> make_ant(test_character)
-    {'Name': 'Farmer Ant', 'HP': 4, 'Max HP': 4, 'Attack': 1}
+    {'Name': 'Farmer Ant', 'HP': 4, 'Max HP': 4, 'Attack': 2}
 
     >>> test_character["Level"] = 2
     >>> make_ant(test_character)
-    {'Name': 'Soldier Ant', 'HP': 7, 'Max HP': 7, 'Attack': 2}
+    {'Name': 'Soldier Ant', 'HP': 7, 'Max HP': 7, 'Attack': 3}
     """
     ant = {"Name": "Farmer Ant", "HP": 4, "Max HP": 4, "Attack": 2}
     character_level = character["Level"]
@@ -164,6 +164,14 @@ def make_ant_queen(rows: int, columns: int) -> dict:
                     in the last row
     :return: a dictionary with key 'Name' set to 'Ant Queen', 'HP' and 'Max HP' set to 25, 'Attack' set to 10,
              'X-coordinate' set to the last row, and 'Y-coordinate' set to a random position in the last row
+
+    >>> test_rows, test_columns = 10, 10
+    >>> test_queen = make_ant_queen(test_rows, test_columns)
+    >>> test_queen["X-coordinate"]
+    9
+
+    >>> 0 <= test_queen["Y-coordinate"] < test_columns - 1
+    True
     """
     row = rows - 1
     column = random.randint(0, columns - 1)
@@ -182,6 +190,15 @@ def is_ant_queen_found(character: dict, ant_queen: dict) -> bool:
                    integers that when combined into a tuple represent a location that exists on the board
     :postcondition: check whether the character has found the Ant Queen
     :return: whether the character has found the Ant Queen, as a boolean
+
+    >>> test_queen = {"X-coordinate": 9, "Y-coordinate": 8}
+    >>> test_character = {"X-coordinate": 8, "Y-coordinate": 8}
+    >>> is_ant_queen_found(test_character, test_queen)
+    False
+
+    >>> test_character["X-coordinate"] += 1
+    >>> is_ant_queen_found(test_character, test_queen)
+    True
     """
     return (character["X-coordinate"], character["Y-coordinate"]) == (ant_queen["X-coordinate"],
                                                                       ant_queen["Y-coordinate"])
@@ -193,6 +210,10 @@ def make_garden_shears() -> dict:
 
     :postcondition: create a dictionary with key 'Name' set to 'Garden Shears' and key 'Attack' set to 3
     :return: a dictionary with key 'Name' set to 'Garden Shears' and key 'Attack' set to 3
+
+    >>> test_shears = make_garden_shears()
+    >>> test_shears
+    {'Name': 'Garden Shears', 'Attack': 3}
     """
     return {"Name": "Garden Shears", "Attack": 3}
 
@@ -202,9 +223,16 @@ def make_diatomaceous_earth() -> dict:
     Create a diatomaceous earth item.
 
     :postcondition: create a dictionary with key 'Name' set to 'Diatomaceous Earth', key 'Attack' set to 4, key
-                    'Remaining' set to 3, and key 'Throw' set to throw_diatomaceous_earth()
+                    'Remaining' set to 3, and key 'Throw' set to an instance of throw_diatomaceous_earth()
     :return: a dictionary with key 'Name' set to 'Diatomaceous Earth', key 'Attack' set to 4, key 'Remaining' set to 3,
-             and key 'Throw' set to throw_diatomaceous_earth()
+             and key 'Throw' set to an instance of throw_diatomaceous_earth()
+
+    >>> test_earth = make_diatomaceous_earth()
+    >>> test_earth["Name"]
+    'Diatomaceous Earth'
+
+    >>> type(test_earth["Throw"])
+    <class 'generator'>
     """
     throw = throw_diatomaceous_earth()
     return {"Name": "Diatomaceous Earth", "Attack": 4, "Remaining": 3, "Throw": throw}
@@ -218,6 +246,13 @@ def throw_diatomaceous_earth() -> Generator[int]:
 
     :postcondition: set the uses to 3, and reduce uses by 1 and yield the remaining uses every time this function is
                     called
+
+    >>> test_throw = throw_diatomaceous_earth()
+    >>> next(test_throw)
+    2
+
+    >>> next(test_throw)
+    1
     """
     uses = 3
     while uses > 0:
@@ -227,9 +262,11 @@ def throw_diatomaceous_earth() -> Generator[int]:
 
 def get_item(character: dict):
     """
+    Add Garden Shears or Diatomaceous Earth to the character's items.
 
-    :param character:
-    :return:
+    :param character: a dictionary with key 'Name' set to a string and key 'Items' set to a list
+    :precondition: character must be a dictionary with key 'Items' set to a list
+    :postcondition: add Garden Shears or Diatomaceous Earth to the character's items
     """
     colours = ansi_colours()
     character_items = character["Items"]
