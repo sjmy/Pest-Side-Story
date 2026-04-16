@@ -6,14 +6,17 @@ A simple game where a character starts in the top left room of a 2D game board a
 room before their HP hits 0. When entering a new room, the character has a 25% chance of playing a number guessing game
 with a cat. If the character loses the guessing game, they lose 1 HP.
 """
-from collections.abc import Generator
 
 from colours import ansi_colours
 from board import make_board, print_board, describe_current_location, validate_move, get_tile_descriptions
 from character import (make_character, print_status, move_character, character_has_levelled, level_up_character,
-                       is_alive, get_character_name)
+                       is_alive, get_character_name, remove_item, add_beneficial_insect, remove_beneficial_insect,
+                       insect_spot_available)
+from creatures_and_items import make_garden_shears, make_diatomaceous_earth, make_ant_queen, is_ant_queen_found, \
+    there_are_items, there_are_aphids, make_aphid, there_are_ants, make_ant, there_are_beneficial_insects, make_insect
 from text import (ant_encounter_text, ant_attack_dialogue, aphid_encounter_text, aphid_death_verb,
-                  insect_encounter_text, get_title, start_game, get_game_rules)
+                  insect_encounter_text, get_title, start_game, get_game_rules, get_trivia_questions, print_attack_menu,
+                  print_trivia_menu, print_directions_menu)
 import random
 
 
@@ -24,18 +27,6 @@ def get_directions_menu() -> dict:
     """
     directions_menu = {1: "North", 2: "South", 3: "East", 4: "West"}
     return directions_menu
-
-
-def print_directions_menu(menu: dict):
-    """
-
-    :precondition:
-    :postcondition:
-    :return:
-    """
-    print("\nWhere would you like to go?\n")
-    for menu_number, direction in menu.items():
-        print(f"\t{menu_number}. {direction}")
 
 
 def get_attack_menu(character: dict) -> dict:
@@ -59,19 +50,6 @@ def get_attack_menu(character: dict) -> dict:
             menu[menu_number] = insect
 
     return menu
-
-
-def print_attack_menu(menu: dict):
-    """
-
-    :return:
-    """
-    print("Choose attack:\n")
-    for menu_number, option in menu.items():
-        if menu_number == 1:
-            print(f"\t{menu_number}. Use Fists")
-            continue
-        print(f"\t{menu_number}. {option["Name"]} Attack")
 
 
 def get_user_choice(menu: dict):
@@ -261,44 +239,6 @@ def fight_aphids(character: dict, aphids: list):
     print(f"The {colours["red"]}Aphids{colours["end"]} are dead!")
 
 
-def throw_diatomaceous_earth() -> Generator[int]:
-    """
-    Reduce the remaining uses of the diatomaceous earth object by 1.
-
-    Uses a generator to yield the remaining uses of this instance of diatomaceous earth.
-
-    :postcondition: set the uses to 3, and reduce uses by 1 and yield the remaining uses every time this function is
-                    called
-    """
-    uses = 3
-    while uses > 0:
-        uses -= 1
-        yield uses
-
-
-def make_diatomaceous_earth() -> dict:
-    """
-    Create a diatomaceous earth item.
-
-    :postcondition: create a dictionary with key 'Name' set to 'Diatomaceous Earth', key 'Attack' set to 4, key
-                    'Remaining' set to 3, and key 'Throw' set to throw_diatomaceous_earth()
-    :return: a dictionary with key 'Name' set to 'Diatomaceous Earth', key 'Attack' set to 4, key 'Remaining' set to 3,
-             and key 'Throw' set to throw_diatomaceous_earth()
-    """
-    throw = throw_diatomaceous_earth()
-    return {"Name": "Diatomaceous Earth", "Attack": 4, "Remaining": 3, "Throw": throw}
-
-
-def make_garden_shears() -> dict:
-    """
-    Create a garden shears item.
-
-    :postcondition: create a dictionary with key 'Name' set to 'Garden Shears' and key 'Attack' set to 3
-    :return: a dictionary with key 'Name' set to 'Garden Shears' and key 'Attack' set to 3
-    """
-    return {"Name": "Garden Shears", "Attack": 3}
-
-
 def collect_xp(character: dict, creature: dict):
     """
     Increase the character's XP by half the enemy's attack value plus 1.
@@ -313,64 +253,6 @@ def collect_xp(character: dict, creature: dict):
     xp = creature["Attack"] // 2 + 1
     character["XP"] += xp
     print(f"{colours["blue"]}{character["Name"]}{colours["end"]} gains {xp} XP.")
-
-
-def there_are_aphids() -> bool:
-    """
-    Check for aphids.
-
-    There is a 33% chance of encountering aphids.
-
-    :postcondition: ensure that aphids are encountered 33% of the time
-    :return: whether aphids have been encountered, as a boolean
-    """
-    return random.randint(1, 3) == 1
-
-
-def there_are_ants() -> bool:
-    """
-    Check for ants.
-
-    There is a 50% chance of encountering ants.
-
-    :postcondition: ensure that ants are encountered 50% of the time
-    :return: whether ants have been encountered, as a boolean
-    """
-    return random.randint(1, 2) == 1
-
-
-def there_are_beneficial_insects() -> bool:
-    """
-    Check for beneficial insects.
-
-    There is a 33% chance of encountering a beneficial insect.
-
-    :postcondition: ensure that a beneficial insect is encountered 33% of the time
-    :return: whether a beneficial insect has been encountered, as a boolean
-    """
-    return random.randint(1, 3) == 1
-
-
-def there_are_items(character: dict) -> bool:
-    """
-    Check for items if the character has fewer than two items.
-
-    There is a 66% chance of encountering an item.
-
-    :param character: a dictionary with key 'Items' set to a list
-    :postcondition: ensure that an item is encountered 66% of the time if the character has fewer than two items
-    :return: whether an item has been encountered, as a boolean
-    """
-    character_items = character["Items"]
-
-    if len(character_items) > 1:
-        return False
-
-    result = random.randint(1, 3)
-
-    if result == 1 or result == 2:
-        return True
-    return False
 
 
 def get_item(character: dict):
@@ -400,119 +282,6 @@ def get_item(character: dict):
               f"{colours["end"]} here.")
 
 
-def remove_item(character: dict, item: dict):
-    """
-    Remove item from character's 'Items' list.
-
-    :param character: a dictionary with key 'Items' set to a list
-    :param item: a dictionary with key 'Name' set to either 'Garden Shears' or 'Diatomaceous Earth'
-    :precondition: character must be a dictionary with key 'Items' set to a list
-    :precondition: item must be a dictionary with key 'Name' set to either 'Garden Shears' or 'Diatomaceous Earth'
-    :postcondition: remove item from the character's 'Items' list, if it exists
-    """
-    try:
-        character["Items"].remove(item)
-    except ValueError:
-        f"{character["Name"]} does not have {item["Name"]}."
-
-
-def make_ant(character: dict) -> dict:
-    """
-    Make an ant based on the character's level.
-
-    :param character: a dictionary with the key 'Level' set to an integer
-    :precondition: character must be a dictionary with the key 'Level' set to an integer
-    :postcondition: create ant with keys 'Name', 'HP', 'Max HP', and 'Attack' with values based on character level
-    :return: a dictionary with key 'Name' set to a string, and 'HP', 'Max HP', and 'Attack' set to integers based on
-             character level
-
-    >>> test_character = {"Level": 1}
-    >>> make_ant(test_character)
-    {'Name': 'Farmer Ant', 'HP': 4, 'Max HP': 4, 'Attack': 1}
-
-    >>> test_character["Level"] = 2
-    >>> make_ant(test_character)
-    {'Name': 'Soldier Ant', 'HP': 7, 'Max HP': 7, 'Attack': 2}
-    """
-    ant = {"Name": "Farmer Ant", "HP": 4, "Max HP": 4, "Attack": 2}
-    character_level = character["Level"]
-
-    if character_level == 2:
-        ant["Name"] = "Soldier Ant"
-        ant["HP"] = 7
-        ant["Max HP"] = 7
-        ant["Attack"] = 3
-    elif character_level > 2:
-        ant["Name"] = "Queen's Guard Ant"
-        ant["HP"] = 10
-        ant["Max HP"] = 10
-        ant["Attack"] = 5
-    return ant
-
-
-def make_aphid() -> dict:
-    """
-    Make an aphid.
-
-    :postcondition: create a dictionary with key 'Name' set to 'Aphid', key 'HP' set to 1, key 'Max HP' set to 1, and
-                    key 'Attack' set to 0
-    :return: a dictionary with key 'Name' set to 'Aphid', key 'HP' set to 1, key 'Max HP' set to 1, and
-             key 'Attack' set to 0
-    """
-    return {"Name": "Aphid", "HP": 1, "Max HP": 1, "Attack": 0}
-
-
-def make_insect(character: dict) -> dict:
-    """
-    Make an insect based on the character's level.
-
-    :param character: a dictionary with the key 'Level' set to an integer
-    :precondition: character must be a dictionary with the key 'Level' set to an integer
-    :postcondition: create insect with keys 'Name', 'HP', and 'Attack' with values based on character level
-    :return: a dictionary with key 'Name' set to a string, and 'HP' and 'Attack' both set to integers based on character
-             level
-
-    >>> test_character = {"Level": 1}
-    >>> make_insect(test_character)
-    {'Name': 'Ladybug', 'HP': 10, 'Max HP': 10, 'Attack': 2}
-
-    >>> test_character["Level"] = 3
-    >>> make_insect(test_character)
-    {'Name': 'Dragonfly', 'HP': 20, 'Max HP': 20, 'Attack': 5}
-    """
-    insect = {"Name": "Ladybug", "HP": 10, "Max HP": 10, "Attack": 2}
-    character_level = character["Level"]
-
-    if character_level == 2:
-        random_insect = random.randint(1, 2)
-        if random_insect == 1:
-            insect["Name"] = "Hoverfly"
-        if random_insect == 2:
-            insect["Name"] = "Lacewing"
-        insect["HP"] = 12
-        insect["Max HP"] = 12
-        insect["Attack"] = 4
-    elif character_level > 2:
-        insect["Name"] = "Dragonfly"
-        insect["HP"] = 20
-        insect["Max HP"] = 20
-        insect["Attack"] = 5
-    return insect
-
-
-def insect_spot_available(character: dict) -> bool:
-    """
-    Check if character has fewer beneficial insects than their current level.
-
-    :param character: a dictionary with key 'Beneficial Insects' set to a dict and key 'Level' set to an integer
-    :precondition: character must be a dictionary with key 'Beneficial Insects' set to a dictionary and key 'Level' set
-                   to an integer
-    :postcondition: determine if the character has fewer beneficial insects than their current level
-    :return: whether the character has fewer beneficial insects than their current level, as a boolean
-    """
-    return len(character["Beneficial Insects"]) < character["Level"]
-
-
 def answer_insect_trivia(character: dict, insect: dict, trivia_question: dict, answer_menu: dict) -> bool:
     """
     Answer the beneficial insect's trivia question.
@@ -536,130 +305,12 @@ def answer_insect_trivia(character: dict, insect: dict, trivia_question: dict, a
     if answer == trivia_question["Answer"]:
         print("\"Correct!\"")
         print(f"{colours["blue"]}{insect["Name"]}{colours["end"]} joins you!")
+        collect_xp(character, insect)
         return True
 
     print("\"Wrong.\"")
     print(f"{colours["blue"]}{insect["Name"]}{colours["end"]} flies away, disappointed.")
     return False
-
-
-def get_trivia_questions() -> Generator[tuple[dict, dict]]:
-    """
-
-    :postcondition:
-    :return:
-    """
-    italics = "\x1B[3m"
-    end = "\x1B[0m"
-    trivia = [({"Question": f"\"In {italics}Star Trek: The Original Series{end}, who played the character Lieutenant "
-                            f"Uhura?\"", "Answer": "Nichelle Nichols"},
-               {1: "Grace Jones", 2: "Michelle Michaels", 3: "Nichelle Nichols"}),
-              ({"Question": f"\"In {italics}Escape From New York{end}, what is the name of the character played by "
-                            f"Kurt Russell?\"", "Answer": "Snake Plissken"},
-               {1: "Snake Plissken", 2: "Monty Python", 3: "Solid Snake"}),
-              ({"Question": f"\"In the 1986 film {italics}Flight of the Navigator{end}, who voices Max, the robotic "
-                            f"commander of the ship?\"", "Answer": "Paul Reubens"},
-               {1: "Michael J. Fox", 2: "Paul Reubens", 3: "Balki Bartokomous"}),
-              ({"Question": f"\"In {italics}Monty Python and the Holy Grail{end}, what gift do the Knights Who Say "
-                            f"'Ni!' request?\"", "Answer": "A shrubbery"},
-               {1: "A shrubbery", 2: "A European swallow", 3: "A newt"}),
-              ({"Question": "\"What state was Dolly Parton born in?\"", "Answer": "Tennessee"},
-               {1: "Alabama", 2: "Kentucky", 3: "Tennessee"}),
-              ({"Question": f"\"How old was Cher when she released her 1998 hit {italics}Believe{end}?\"",
-                "Answer": "52"},
-               {1: "60", 2: "56", 3: "52"}),
-              ({"Question": f"\"In {italics}Sesame Street{end}, what character's death was used to gently introduce "
-                            f"children to the sensitive topic?\"", "Answer": "Mr. Hooper"},
-               {1: "Gordon", 2: "Mr. Hooper", 3: "Susan"}),
-              ({"Question": "\"Who was the captain of the 1993 Montreal Canadiens team that won the Stanley Cup?\"",
-                "Answer": "Guy Carbonneau"},
-               {1: "Kirk Muller", 2: "Guy Carbonneau", 3: "Denis Savard"}),
-              ({"Question": f"\"What video game is played in the final round of the Video Armageddon tournament in the "
-                            f"1989 film {italics}The Wizard{end}?\"", "Answer": "Super Mario Bros. 3"},
-               {1: "Double Dragon", 2: "Super Mario Bros.", 3: "Super Mario Bros. 3"}),
-              ({"Question": "\"Freddie Mercury was born in what now-defunct African country?\"", "Answer": "Zanzibar"},
-               {1: "Zanzibar", 2: "Zaire", 3: "Rhodesia"})]
-
-    random.shuffle(trivia)
-    while trivia:
-        for trivia_question in trivia:
-            yield trivia_question
-
-
-def print_trivia_menu(trivia_question: dict, answer_menu: dict):
-    """
-
-    :precondition:
-    :postcondition:
-    :return:
-    """
-    print(f"\n{trivia_question["Question"]}\n")
-    for menu_number, answer_option in answer_menu.items():
-        print(f"\t{menu_number}. {answer_option}")
-
-
-def add_beneficial_insect(character: dict, insect: dict):
-    """
-    Add the beneficial insect to character's 'Beneficial Insects' list.
-
-    :param character: a dictionary with key 'Beneficial Insects' set to a list
-    :param insect: a dictionary
-    :precondition: character must be a dictionary with key 'Beneficial Insects' set to a list
-    :precondition: insect must be a dictionary
-    :postcondition: add insect to the character's 'Beneficial Insects' list
-    """
-    character["Beneficial Insects"].append(insect)
-
-
-def remove_beneficial_insect(character: dict, dead_insect: dict):
-    """
-    Remove the dead beneficial insect from a character's 'Beneficial Insects' list.
-
-    :param character: a dictionary with key 'Beneficial Insects' set to a list
-    :param dead_insect: a dictionary
-    :precondition: character must be a dictionary with key 'Beneficial Insects' set to a list
-    :precondition: dead_insect must be a dictionary
-    :postcondition: remove dead_insect from the character's 'Beneficial Insects' list
-    """
-    for insect in character["Beneficial Insects"]:
-        if insect["Name"] == dead_insect["Name"] and dead_insect["HP"] < 1:
-            character["Beneficial Insects"].remove(dead_insect)
-            break
-
-
-def make_ant_queen(rows: int, columns: int) -> dict:
-    """
-    Create the Ant Queen and set her coordinates to a random position in the last row of the board.
-
-    :param rows: a positive, non-zero integer
-    :param columns: a positive, non-zero integer
-    :precondition: rows and columns must be a positive, non-zero integer
-    :postcondition: create the Ant Queen dictionary with key 'Name' set to 'Ant Queen', 'HP' and 'Max HP' set to 25,
-                    'Attack' set to 10, 'X-coordinate' set to the last row, and 'Y-coordinate' set to a random position
-                    in the last row
-    :return: a dictionary with key 'Name' set to 'Ant Queen', 'HP' and 'Max HP' set to 25, 'Attack' set to 10,
-             'X-coordinate' set to the last row, and 'Y-coordinate' set to a random position in the last row
-    """
-    row = rows - 1
-    column = random.randint(0, columns - 1)
-    return {"Name": "Ant Queen", "HP": 25, "Max HP": 25, "Attack": 10, "X-coordinate": row, "Y-coordinate": column}
-
-
-def is_ant_queen_found(character: dict, ant_queen: dict) -> bool:
-    """
-    Check if the character has found the Ant Queen.
-
-    :param ant_queen: a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when combined into a
-                      tuple represent a location that exists on the board
-    :param character: a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to integers that when combined into a
-                      tuple represent a location that exists on the board
-    :precondition: ant_queen and character must be a dictionary with keys 'X-coordinate' and 'Y-coordinate' set to
-                   integers that when combined into a tuple represent a location that exists on the board
-    :postcondition: check whether the character has found the Ant Queen
-    :return: whether the character has found the Ant Queen, as a boolean
-    """
-    return (character["X-coordinate"], character["Y-coordinate"]) == (ant_queen["X-coordinate"],
-                                                                      ant_queen["Y-coordinate"])
 
 
 def game():

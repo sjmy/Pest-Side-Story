@@ -7,7 +7,6 @@ Board module containing all functions related to the board.
 
 import random
 from collections.abc import Generator
-
 from character import print_status
 from colours import ansi_colours
 

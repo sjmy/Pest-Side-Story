@@ -5,6 +5,7 @@ A00542458
 Text module containing functions related to the choosing and printing game text.
 """
 
+from collections.abc import Generator
 from colours import ansi_colours
 import random, time
 
@@ -167,6 +168,86 @@ def insect_encounter_text(character: dict):
     print(random.choice(encounter_text))
 
 
+def get_trivia_questions() -> Generator[tuple[dict, dict]]:
+    """
+
+    :postcondition:
+    :return:
+    """
+    italics = "\x1B[3m"
+    end = "\x1B[0m"
+    trivia = [({"Question": f"\"In {italics}Star Trek: The Original Series{end}, who played the character Lieutenant "
+                            f"Uhura?\"", "Answer": "Nichelle Nichols"},
+               {1: "Grace Jones", 2: "Michelle Michaels", 3: "Nichelle Nichols"}),
+              ({"Question": f"\"In {italics}Escape From New York{end}, what is the name of the character played by "
+                            f"Kurt Russell?\"", "Answer": "Snake Plissken"},
+               {1: "Snake Plissken", 2: "Monty Python", 3: "Solid Snake"}),
+              ({"Question": f"\"In the 1986 film {italics}Flight of the Navigator{end}, who voices Max, the robotic "
+                            f"commander of the ship?\"", "Answer": "Paul Reubens"},
+               {1: "Michael J. Fox", 2: "Paul Reubens", 3: "Balki Bartokomous"}),
+              ({"Question": f"\"In {italics}Monty Python and the Holy Grail{end}, what gift do the Knights Who Say "
+                            f"'Ni!' request?\"", "Answer": "A shrubbery"},
+               {1: "A shrubbery", 2: "A European swallow", 3: "A newt"}),
+              ({"Question": "\"What state was Dolly Parton born in?\"", "Answer": "Tennessee"},
+               {1: "Alabama", 2: "Kentucky", 3: "Tennessee"}),
+              ({"Question": f"\"How old was Cher when she released her 1998 hit {italics}Believe{end}?\"",
+                "Answer": "52"},
+               {1: "60", 2: "56", 3: "52"}),
+              ({"Question": f"\"In {italics}Sesame Street{end}, what character's death was used to gently introduce "
+                            f"children to the sensitive topic?\"", "Answer": "Mr. Hooper"},
+               {1: "Gordon", 2: "Mr. Hooper", 3: "Susan"}),
+              ({"Question": "\"Who was the captain of the 1993 Montreal Canadiens team that won the Stanley Cup?\"",
+                "Answer": "Guy Carbonneau"},
+               {1: "Kirk Muller", 2: "Guy Carbonneau", 3: "Denis Savard"}),
+              ({"Question": f"\"What video game is played in the final round of the Video Armageddon tournament in the "
+                            f"1989 film {italics}The Wizard{end}?\"", "Answer": "Super Mario Bros. 3"},
+               {1: "Double Dragon", 2: "Super Mario Bros.", 3: "Super Mario Bros. 3"}),
+              ({"Question": "\"Freddie Mercury was born in what now-defunct African country?\"", "Answer": "Zanzibar"},
+               {1: "Zanzibar", 2: "Zaire", 3: "Rhodesia"})]
+
+    random.shuffle(trivia)
+    while trivia:
+        for trivia_question in trivia:
+            yield trivia_question
+
+
+def print_attack_menu(menu: dict):
+    """
+
+    :return:
+    """
+    print("Choose attack:\n")
+    for menu_number, option in menu.items():
+        if menu_number == 1:
+            print(f"\t{menu_number}. Use Fists")
+            continue
+        print(f"\t{menu_number}. {option["Name"]} Attack")
+
+
+def print_directions_menu(menu: dict):
+    """
+
+    :precondition:
+    :postcondition:
+    :return:
+    """
+    print("\nWhere would you like to go?\n")
+    for menu_number, direction in menu.items():
+        print(f"\t{menu_number}. {direction}")
+
+
+def print_trivia_menu(trivia_question: dict, answer_menu: dict):
+    """
+
+    :precondition:
+    :postcondition:
+    :return:
+    """
+    print(f"\n{trivia_question["Question"]}\n")
+    for menu_number, answer_option in answer_menu.items():
+        print(f"\t{menu_number}. {answer_option}")
+
+
 def start_game():
     """
 
@@ -199,7 +280,7 @@ def get_game_rules(character: dict):
           f"{colours["end"]}.\"\n\"Rumour has it she lives {colours["bright_magenta"]}somewhere along the south wall"
           f"{colours["end"]} of the garden.\"\n")
     input("Press ENTER")
-    print(f"\n\"{colours["blue"]}{name}{colours["end"]}, your task is to defeat the {colours["bright_magenta"]}Ant "
+    print(f"\n\"{colours["blue"]}{name}{colours["end"]}, your task is to defeat the {colours["red"]}Ant "
           f"Queen{colours["end"]}.\"\n\"Kill {colours["red"]}Aphids{colours["end"]} and {colours["red"]}Ants"
           f"{colours["end"]} along the way using whatever you can find.\"\n\"You might bump into some of my "
           f"{colours["blue"]}Beneficial Insect Friends{colours["end"]}.\"\n\"They're really into pop culture trivia, "

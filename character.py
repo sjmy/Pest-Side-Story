@@ -6,6 +6,7 @@ Character module containing all functions related to the character.
 """
 
 import random
+from collections.abc import Generator
 from colours import ansi_colours
 
 
@@ -282,3 +283,60 @@ def get_character_name() -> str:
         else:
             return name
 
+
+def remove_item(character: dict, item: dict):
+    """
+    Remove item from character's 'Items' list.
+
+    :param character: a dictionary with key 'Items' set to a list
+    :param item: a dictionary with key 'Name' set to either 'Garden Shears' or 'Diatomaceous Earth'
+    :precondition: character must be a dictionary with key 'Items' set to a list
+    :precondition: item must be a dictionary with key 'Name' set to either 'Garden Shears' or 'Diatomaceous Earth'
+    :postcondition: remove item from the character's 'Items' list, if it exists
+    """
+    try:
+        character["Items"].remove(item)
+    except ValueError:
+        f"{character["Name"]} does not have {item["Name"]}."
+
+
+def insect_spot_available(character: dict) -> bool:
+    """
+    Check if character has fewer beneficial insects than their current level.
+
+    :param character: a dictionary with key 'Beneficial Insects' set to a dict and key 'Level' set to an integer
+    :precondition: character must be a dictionary with key 'Beneficial Insects' set to a dictionary and key 'Level' set
+                   to an integer
+    :postcondition: determine if the character has fewer beneficial insects than their current level
+    :return: whether the character has fewer beneficial insects than their current level, as a boolean
+    """
+    return len(character["Beneficial Insects"]) < character["Level"]
+
+
+def add_beneficial_insect(character: dict, insect: dict):
+    """
+    Add the beneficial insect to character's 'Beneficial Insects' list.
+
+    :param character: a dictionary with key 'Beneficial Insects' set to a list
+    :param insect: a dictionary
+    :precondition: character must be a dictionary with key 'Beneficial Insects' set to a list
+    :precondition: insect must be a dictionary
+    :postcondition: add insect to the character's 'Beneficial Insects' list
+    """
+    character["Beneficial Insects"].append(insect)
+
+
+def remove_beneficial_insect(character: dict, dead_insect: dict):
+    """
+    Remove the dead beneficial insect from a character's 'Beneficial Insects' list.
+
+    :param character: a dictionary with key 'Beneficial Insects' set to a list
+    :param dead_insect: a dictionary
+    :precondition: character must be a dictionary with key 'Beneficial Insects' set to a list
+    :precondition: dead_insect must be a dictionary
+    :postcondition: remove dead_insect from the character's 'Beneficial Insects' list
+    """
+    for insect in character["Beneficial Insects"]:
+        if insect["Name"] == dead_insect["Name"] and dead_insect["HP"] < 1:
+            character["Beneficial Insects"].remove(dead_insect)
+            break
