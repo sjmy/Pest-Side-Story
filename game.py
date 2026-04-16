@@ -22,9 +22,12 @@ import random
 
 def get_user_choice(menu: dict):
     """
+    Get a valid menu choice.
 
-    :param menu:
-    :return:
+    :param menu: a dictionary with keys set to integers
+    :precondition: menu must be a dictionary with keys set to integers
+    :postcondition: get the value associated with the valid menu key
+    :return: the value associated with the valid menu key
     """
     error_message = f"Please enter an integer from 1 to {len(menu)}."
     while True:
@@ -55,12 +58,16 @@ def get_input_and_convert(error_message: str) -> int:
             return user_input
 
 
-def character_attack(character: dict, creature: dict):
+def character_attack(character: dict, creature: dict) -> dict:
     """
+    Amalgamate functions to facilitate a character attack.
 
-    :param character:
-    :param creature:
-    :return:
+    :param character: a valid character dictionary
+    :param creature: a valid ant or aphid dictionary
+    :precondition: character must be a valid character dictionary
+    :precondition: creature must be a valid ant or aphid dictionary
+    :postcondition: get and print the attack menu, get the attacker, facilitate the attack
+    :return: the attacker, as a dictionary
     """
     attack_menu = get_attack_menu(character)
     print_attack_menu(attack_menu)
@@ -72,13 +79,15 @@ def character_attack(character: dict, creature: dict):
 
 def get_attack_value(attacker: dict, character: dict) -> int:
     """
-    Print a numbered list of available attack options.
+    Get the attack value for the chosen attack.
 
-    :param attacker:
-    :param character:
-    :precondition:
-    :postcondition:
-    :return:
+    If the chosen attack is 'Diatomaceous Earth', update the remaining uses.
+
+    :param attacker: a dictionary with key 'Name' set to a string and key 'Attack' set to an integer
+    :param character: a valid character dictionary
+    :precondition: attacker must be a dictionary with key 'Name' set to a string and key 'Attack' set to an integer
+    :postcondition: character must be a valid character dictionary
+    :return: the attack value, as an integer
     """
     colours = ansi_colours()
     attack_value = attacker["Attack"] * character["Level"] // 2
@@ -103,12 +112,14 @@ def attack_target(target: dict, attack: int, character: dict):
     """
     Reduce the HP of the target by the attack value.
 
-    :param target: a dictionary with key 'HP' set to an integer value
+    :param target: a dictionary with key 'Name' set to a string, and keys 'HP' and 'Max HP' set to integers
     :param attack: an integer
-    :param character:
+    :param character: a valid character dictionary
     :precondition: target must be a dictionary with key 'HP' set to an integer value
     :precondition: attack must be an integer
-    :postcondition: reduce the value of target key 'HP' by the attack value
+    :precondition: character must be a valid character dictionary
+    :postcondition: reduce the value of target key 'HP' by the attack value and remove the item or insect if 'HP'
+                    is depleted
     """
     colours = ansi_colours()
     attack_colour = colours["red"]
@@ -132,17 +143,14 @@ def attack_target(target: dict, attack: int, character: dict):
 
 def fight_ant(character: dict, ant: dict):
     """
-    Fight the ant.
+    Fight the ant until the ant or character is dead, or the ant runs away.
 
-    If level 1, it’s a Farmer Ant, will run away if threatened.
-    If level 2, it’s a Soldier Ant, will fight. Attack with garden shears, diatomaceous earth, or beneficial insect.
-    If level 3, it’s a Queen's Guard Ant, will fight. Dragonfly will almost kill it.
-
-    :param character:
-    :param ant:
-    :precondition:
-    :postcondition:
-    :return:
+    :param character: a valid character dictionary
+    :param ant: a valid ant dictionary
+    :precondition: character must be a valid character dictionary
+    :precondition: ant must be a valid ant dictionary
+    :postcondition: execute a battle loop until the ant or character is dead or the ant runs away, calling attack,
+                    dialogue, and xp collection functions
     """
     colours = ansi_colours()
     ant_type = ant.get("Name", "Farmer Ant")
@@ -161,6 +169,7 @@ def fight_ant(character: dict, ant: dict):
             break
         ant_attack_dialogue(ant)
         if ant_type == "Farmer Ant":
+            collect_xp(character, ant)
             break
         print(f"\nThe {colours["red"]}{ant_type}{colours["end"]} attacks!")
         attack_target(attacker, ant["Attack"], character)
@@ -168,19 +177,17 @@ def fight_ant(character: dict, ant: dict):
 
     if not is_alive(ant):
         print(f"The {colours["red"]}{ant_type}{colours["end"]} is dead!")
-    if not is_alive(character):
-        return
-    collect_xp(character, ant)
+        collect_xp(character, ant)
 
 
 def fight_aphids(character: dict, aphids: list):
     """
-    Fight aphids.
+    Fight aphids until each aphid is destroyed.
 
-    :param character: a dictionary with key 'Name'
-    :param aphids: a list of dictionaries, each with key 'Name'
-    :precondition: character must be a dictionary with key 'Name'
-    :precondition: aphids must be a list of dictionaries, each with key 'Name'
+    :param character: a valid character dictionary
+    :param aphids: a list of valid ant dictionaries
+    :precondition: character must be a valid character dictionary
+    :precondition: aphids must be a list of valid ant dictionaries
     :postcondition: execute a battle loop that calls encounter and attack text, attack and xp collection functions for
                     each aphid
     """
@@ -211,9 +218,9 @@ def collect_xp(character: dict, creature: dict):
     """
     Increase the character's XP by half the enemy's attack value plus 1.
 
-    :param character: a dictionary with key 'XP' set to an integer
+    :param character: a dictionary with key 'Name' set to a string and key 'XP' set to an integer
     :param creature: a dictionary with key 'Attack' set to an integer
-    :precondition: character must be a dictionary with keys 'Level' and 'XP' set to integers
+    :precondition: character must be a dictionary with key 'Name' set to a string and key 'XP' set to an integer
     :precondition: creature must be a dictionary with key 'Attack' set to an integer
     :postcondition: increase the character's XP by half the enemy's attack value plus 1
     """
@@ -227,17 +234,27 @@ def answer_insect_trivia(character: dict, insect: dict, trivia_question: dict, a
     """
     Answer the beneficial insect's trivia question.
 
-    :param character:
-    :param insect:
-    :param trivia_question:
-    :param answer_menu:
-    :precondition:
-    :postcondition:
-    :return:
+    :param character: a valid character dictionary
+    :param insect: a dictionary with the key 'Name'
+    :param trivia_question: a dictionary with key 'Question' and key 'Answer'
+    :param answer_menu: a dictionary with keys set to integers and values set to strings
+    :precondition: character must be a valid character dictionary
+    :precondition: insect must be a dictionary with the key 'Name'
+    :precondition: trivia_question must be a dictionary with key 'Question' and key 'Answer'
+    :precondition: answer_menu must be a dictionary with keys set to integers and values set to strings
+    :postcondition: print encounter text, the trivia question and answers, check if the user guessed correctly
+    :raise ValueError: if insect does not have key 'Name'
+    :return: whether the trivia question was answered correctly, as a boolean
     """
     colours = ansi_colours()
+
+    try:
+        insect_name = insect["Name"]
+    except KeyError:
+        raise ValueError("Parameter insect has is missing 'Name' key.")
+
     print(f"\n{colours["bright_green"]}=== BENEFICIAL INSECT TRIVIA! ==={colours["end"]}")
-    print(f"You've met a {colours["blue"]}{insect["Name"]}{colours["end"]}!\n")
+    print(f"You've met a {colours["blue"]}{insect_name}{colours["end"]}!\n")
 
     insect_encounter_text(character)
     print_trivia_menu(trivia_question, answer_menu)
@@ -245,12 +262,12 @@ def answer_insect_trivia(character: dict, insect: dict, trivia_question: dict, a
 
     if answer == trivia_question["Answer"]:
         print("\"Correct!\"")
-        print(f"{colours["blue"]}{insect["Name"]}{colours["end"]} joins you!")
+        print(f"{colours["blue"]}{insect_name}{colours["end"]} joins you!")
         collect_xp(character, insect)
         return True
 
     print("\"Wrong.\"")
-    print(f"{colours["blue"]}{insect["Name"]}{colours["end"]} flies away, disappointed.")
+    print(f"{colours["blue"]}{insect_name}{colours["end"]} flies away, disappointed.")
     return False
 
 
@@ -258,7 +275,7 @@ def game():
     """
     Create game components and start game loop.
 
-    :postcondition: game loops until character is out of HP or character reaches bottom right square of the board
+    :postcondition: game loops until character is out of HP or character defeats the Ant Queen
     """
     colours = ansi_colours()
     rows = 10

@@ -6,7 +6,6 @@ Character module containing all functions related to the character.
 """
 
 import random
-from collections.abc import Generator
 from colours import ansi_colours
 
 
