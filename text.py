@@ -12,9 +12,12 @@ import random, time
 
 def ant_encounter_text(ant: dict):
     """
+    Print a random encounter text and dialogue text based on the ant type.
 
-    :param ant:
-    :return:
+    :param ant: a dictionary with key 'Name' set to 'Farmer Ant', 'Soldier Ant, 'Queen's Guard Ant', or 'Ant Queen'
+    :precondition: any must be a dictionary with key 'Name' set to 'Farmer Ant', 'Soldier Ant, 'Queen's Guard Ant', or
+                   'Ant Queen'
+    :postcondition: print a random string from encounter_text and encounter_dialogue based on the ant type
     """
     colours = ansi_colours()
     ant_type = ant.get("Name", "Farmer Ant")
@@ -67,10 +70,10 @@ def ant_attack_dialogue(ant: dict):
     """
     Choose and print attack dialogue based on the type of ant.
 
-    :param ant: a dictionary with key 'Name'
-    :precondition: ant must be a dictionary with key 'Name'
-    :postcondition: select a string of dialogue based on the type of the ant
-    :return: a string of dialogue based on the type of the ant
+    :param ant: a dictionary with key 'Name' set to 'Farmer Ant', 'Soldier Ant, 'Queen's Guard Ant', or 'Ant Queen'
+    :precondition: ant must be a dictionary with key 'Name' set to 'Farmer Ant', 'Soldier Ant, 'Queen's Guard Ant', or
+                   'Ant Queen'
+    :postcondition: print a random string of dialogue based on the type of the ant
     """
     colours = ansi_colours()
     ant_type = ant.get("Name")
@@ -115,8 +118,7 @@ def aphid_encounter_text():
     """
     Choose and print a random string to display when encountering an aphid.
 
-    :postcondition: randomly choose a string from a list
-    :return: a string
+    :postcondition: print a random string from encounter_text
     """
     colours = ansi_colours()
     encounter_text = [f"The {colours["red"]}Aphids{colours["end"]} sit there like idiots, completely unaware of "
@@ -148,31 +150,42 @@ def aphid_death_verb() -> str:
 
 def insect_encounter_text(character: dict):
     """
+    Choose and print a random string to display when encountering an insect.
 
-    :param character:
-    :return:
+    :param character: a dictionary with key 'Name'
+    :precondition: character must be a dictionary with key 'Name'
+    :postcondition: print a random string from encounter_text
+    :raises ValueError: if character is missing key 'Name'
     """
     colours = ansi_colours()
-    encounter_text = [f"\"Hi {colours["blue"]}{character["Name"]}{colours["end"]}! Answer my trivia question and I'll "
+
+    try:
+        name = character["Name"]
+    except KeyError:
+        raise ValueError("Parameter character is missing key 'Name'.")
+
+    encounter_text = [f"\"Hi {colours["blue"]}{name}{colours["end"]}! Answer my trivia question and I'll "
                       f"join you in your quest to defeat the {colours["red"]}Ants{colours["end"]}.\"",
-                      f"\"{colours["blue"]}{character["Name"]}{colours["end"]}! I have a question for you.\"",
-                      f"\"Ok {colours["blue"]}{character["Name"]}{colours["end"]}, get this right and I'll join you!\"",
-                      f"\"Get ready {colours["blue"]}{character["Name"]}{colours["end"]}, pop culture trivia question "
-                      f"coming up!\"",
-                      f"\"Hey {colours["blue"]}{character["Name"]}{colours["end"]}, quick question.\"",
+                      f"\"{colours["blue"]}{name}{colours["end"]}! I have a question for you.\"",
+                      f"\"Ok {colours["blue"]}{name}{colours["end"]}, get this right and I'll join you!\"",
+                      f"\"Get ready {colours["blue"]}{name}{colours["end"]}, pop culture trivia question coming up!\"",
+                      f"\"Hey {colours["blue"]}{name}{colours["end"]}, quick question.\"",
                       f"\"I'm not sure why, but I have a sudden urge to ask you a pop culture trivia question before "
                       f"I join you on your quest.\"",
-                      f"\"I finally found you, {colours["blue"]}{character["Name"]}{colours["end"]}! I need to ask you "
-                      f"something very important.\"",
-                      ]
+                      f"\"I finally found you, {colours["blue"]}{name}{colours["end"]}! I need to ask you something "
+                      f"very important.\""]
     print(random.choice(encounter_text))
 
 
 def get_trivia_questions() -> Generator[tuple[dict, dict]]:
     """
+    Create a generator that yields a tuple of two dictionaries where the first is a trivia question with the answer and
+    the second are the answer choices.
 
-    :postcondition:
-    :return:
+    :postcondition: construct a list of tuples with two dictionaries each where the first dictionary has the keys
+                    'Question' and 'Answer' with values as the trivia question and answer as strings, and the second
+                    dictionary has keys 1, 2, and 3 with values as answer choices, shuffle the list and yield one tuple
+                    at a time
     """
     italics = "\x1B[3m"
     end = "\x1B[0m"
@@ -213,8 +226,10 @@ def get_trivia_questions() -> Generator[tuple[dict, dict]]:
 
 def get_directions_menu() -> dict:
     """
+    Build a menu of cardinal directions as a numbered dictionary.
 
-    :return:
+    :postcondition: build a dictionary with key 1 set to 'North', 2 set to 'South', 3 set to 'East', and 4 set to 'West'
+    :return: a dictionary with key 1 set to 'North', 2 set to 'South', 3 set to 'East', and 4 set to 'West'
     """
     directions_menu = {1: "North", 2: "South", 3: "East", 4: "West"}
     return directions_menu
@@ -222,11 +237,14 @@ def get_directions_menu() -> dict:
 
 def get_attack_menu(character: dict) -> dict:
     """
+    Build a menu of items and beneficial insects available in character.
 
-    :param character:
-    :precondition:
-    :postcondition:
-    :return:
+    :param character: a dictionary with key 'Items' set to a list and 'Beneficial Insects' set to a list
+    :precondition: character must be a dictionary with key 'Items' set to a list and 'Beneficial Insects' set to a list
+    :postcondition: build a dictionary with integers as keys starting at 1, and the values are every item and beneficial
+                    insect in the character dictionary
+    :return: a dictionary with integers as keys starting at 1, and the values are every item and beneficial
+                    insect in the character dictionary
     """
     character_items = character.get("Items", [])
     character_insects = character.get("Beneficial Insects", [])
@@ -245,10 +263,11 @@ def get_attack_menu(character: dict) -> dict:
 
 def print_directions_menu(menu: dict):
     """
+    Print the directions menu with a prompt.
 
-    :precondition:
-    :postcondition:
-    :return:
+    :param menu: a dictionary
+    :precondition: menu must be a dictionary
+    :postcondition: print the prompt and the items in the directions menu
     """
     print("\nWhere would you like to go?\n")
     for menu_number, direction in menu.items():
@@ -257,8 +276,11 @@ def print_directions_menu(menu: dict):
 
 def print_attack_menu(menu: dict):
     """
+    Print the attack menu with a prompt.
 
-    :return:
+    :param menu: a dictionary
+    :precondition: menu must be a dictionary
+    :postcondition: print the prompt and the items in the attack menu
     """
     print("Choose attack:\n")
     for menu_number, option in menu.items():
@@ -270,10 +292,13 @@ def print_attack_menu(menu: dict):
 
 def print_trivia_menu(trivia_question: dict, answer_menu: dict):
     """
+    Print the trivia question and answer options.
 
-    :precondition:
-    :postcondition:
-    :return:
+    :param trivia_question: a dictionary with key 'Question'
+    :param answer_menu: a dictionary
+    :precondition: trivia_question must be a dictionary with key 'Question'
+    :precondition: answer_menu must be a dictionary
+    :postcondition: print the trivia question and the items in answer_menu
     """
     print(f"\n{trivia_question["Question"]}\n")
     for menu_number, answer_option in answer_menu.items():
@@ -282,8 +307,9 @@ def print_trivia_menu(trivia_question: dict, answer_menu: dict):
 
 def start_game():
     """
+    Print introductory text.
 
-    :return:
+    :postcondition: print introductory text to set the scene
     """
     colours = ansi_colours()
     time.sleep(1)
@@ -300,12 +326,14 @@ def start_game():
 
 def get_game_rules(character: dict):
     """
+    Print the game rules dialogue.
 
-    :param character:
-    :return:
+    :param character: a dictionary with key 'Name'
+    :precondition: character must be a dictionary with key 'Name'
+    :postcondition: print the game rules dialogue
     """
     colours = ansi_colours()
-    name = character["Name"]
+    name = character.get("Name", "Player")
     print(f"\n\"Ok, listen up {colours["blue"]}{name}{colours["end"]}. You've been shrunken down to our size to help "
           f"us fight an {colours["red"]}Aphid{colours["end"]} infestation in your garden.\"\n\"They're being farmed by "
           f"the {colours["red"]}Ants{colours["end"]}, led by the evil {colours["bright_magenta"]}Ant Queen"
@@ -325,20 +353,21 @@ def get_game_rules(character: dict):
 
 def get_title():
     """
+    Print the Pest Side Story title.
 
-    :return:
+    :postcondition: print the Pest Side Story in green
     """
     colours = ansi_colours()
-    title = f"""{colours["green"]}                                             ▄▄         ▄▄              
-▀███▀▀▀██▄                 ██       ▄█▀▀▀█▄█ ██       ▀███              ▄█▀▀▀█▄█ ██                              
-  ██   ▀██▄                ██      ▄██    ▀█            ██             ▄██    ▀█ ██                              
-  ██   ▄██  ▄▄█▀██ ▄██▀████████    ▀███▄   ▀███    ▄█▀▀███   ▄▄█▀██    ▀███▄   ██████  ▄██▀██▄▀███▄███▀██▀   ▀██▀
-  ███████  ▄█▀   ████   ▀▀ ██        ▀█████▄ ██  ▄██    ██  ▄█▀   ██     ▀█████▄ ██   ██▀   ▀██ ██▀ ▀▀  ██   ▄█  
-  ██       ██▀▀▀▀▀▀▀█████▄ ██      ▄     ▀██ ██  ███    ██  ██▀▀▀▀▀▀   ▄     ▀██ ██   ██     ██ ██       ██ ▄█   
-  ██       ██▄    ▄█▄   ██ ██      ██     ██ ██  ▀██    ██  ██▄    ▄   ██     ██ ██   ██▄   ▄██ ██        ███    
-▄████▄      ▀█████▀██████▀ ▀████   █▀█████▀▄████▄ ▀████▀███▄ ▀█████▀   █▀█████▀  ▀████ ▀█████▀▄████▄      ▄█     
-                                                                                                        ▄█       
-                                                                                                      ██▀        
-{colours["end"]}"""
+    title = f"""{colours["green"]}                                                 ▄▄         ▄▄              
+    ▀███▀▀▀██▄                 ██       ▄█▀▀▀█▄█ ██       ▀███              ▄█▀▀▀█▄█ ██                              
+      ██   ▀██▄                ██      ▄██    ▀█            ██             ▄██    ▀█ ██                              
+      ██   ▄██  ▄▄█▀██ ▄██▀████████    ▀███▄   ▀███    ▄█▀▀███   ▄▄█▀██    ▀███▄   ██████  ▄██▀██▄▀███▄███▀██▀   ▀██▀
+      ███████  ▄█▀   ████   ▀▀ ██        ▀█████▄ ██  ▄██    ██  ▄█▀   ██     ▀█████▄ ██   ██▀   ▀██ ██▀ ▀▀  ██   ▄█  
+      ██       ██▀▀▀▀▀▀▀█████▄ ██      ▄     ▀██ ██  ███    ██  ██▀▀▀▀▀▀   ▄     ▀██ ██   ██     ██ ██       ██ ▄█   
+      ██       ██▄    ▄█▄   ██ ██      ██     ██ ██  ▀██    ██  ██▄    ▄   ██     ██ ██   ██▄   ▄██ ██        ███    
+    ▄████▄      ▀█████▀██████▀ ▀████   █▀█████▀▄████▄ ▀████▀███▄ ▀█████▀   █▀█████▀  ▀████ ▀█████▀▄████▄      ▄█     
+                                                                                                            ▄█       
+                                                                                                          ██▀        
+    {colours["end"]}"""
     print(title)
     input("Press ENTER\n")

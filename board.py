@@ -25,7 +25,6 @@ def make_board(rows: int, columns: int, tile_descriptions: Generator[str]) -> di
                     values, and a 'Level 1 Border' and 'Level 2 Border' key set to False
     :raises ValueError: if rows is not a positive, non-zero integer
     :raises ValueError: if columns is not a positive, non-zero integer
-    :raises ValueError: if tile_descriptions is not a generator of strings
     :return: a dictionary with a key 'Row' set to rows, a key 'Columns' set to columns, keys 'Level 1 Border' and
              'Level 2 Border' key set to False and all other keys are tuples with the board coordinate and the
              corresponding value is the room description as a string
@@ -37,9 +36,6 @@ def make_board(rows: int, columns: int, tile_descriptions: Generator[str]) -> di
 
     if type(columns) is not int or columns <= 0:
         raise ValueError("Parameter columns must be a positive, non-zero integer.")
-
-    if type(tile_descriptions) is not Generator:
-        raise ValueError("Parameter tile_descriptions must be a generator that yields strings.")
 
     board["Rows"] = rows
     board["Columns"] = columns
