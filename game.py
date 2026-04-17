@@ -88,6 +88,12 @@ def get_attack_value(attacker: dict, character: dict) -> int:
     :precondition: attacker must be a dictionary with key 'Name' set to a string and key 'Attack' set to an integer
     :postcondition: character must be a valid character dictionary
     :return: the attack value, as an integer
+
+    >>> test_attacker = {"Name": "Garden Shears", "Attack": 5}
+    >>> test_character = {"Name": "Monty", "Attack": 5, "Level": 3}
+    >>> get_attack_value(test_attacker, test_character)
+    [1;34mGarden Shears[0m Attack!
+    7
     """
     colours = ansi_colours()
     attack_value = attacker["Attack"] * character["Level"] // 2
@@ -120,6 +126,14 @@ def attack_target(target: dict, attack: int, character: dict):
     :precondition: character must be a valid character dictionary
     :postcondition: reduce the value of target key 'HP' by the attack value and remove the item or insect if 'HP'
                     is depleted
+
+    >>> test_target = {"Name": "Sam", "HP": 5, "Max HP": 5}
+    >>> test_character = {"Name": "Monty", "Level": 1}
+    >>> test_attack = 2
+    >>> attack_target(test_target, test_attack, test_character)
+    [1;34mSam[0m loses 2 HP. [92m3[0m/[92m5[0m [97mHP[0m
+    >>> test_target["HP"]
+    3
     """
     colours = ansi_colours()
     attack_colour = colours["red"]
@@ -223,6 +237,13 @@ def collect_xp(character: dict, creature: dict):
     :precondition: character must be a dictionary with key 'Name' set to a string and key 'XP' set to an integer
     :precondition: creature must be a dictionary with key 'Attack' set to an integer
     :postcondition: increase the character's XP by half the enemy's attack value plus 1
+
+    >>> test_character = {"Name": "Monty", "XP": 0}
+    >>> test_ant = {"Name": "Farmer Ant", "HP": 4, "Max HP": 4, "Attack": 2}
+    >>> collect_xp(test_character, test_ant)
+    [1;34mMonty[0m gains 2 XP.
+    >>> test_character["XP"]
+    2
     """
     colours = ansi_colours()
     xp = creature["Attack"] // 2 + 1
