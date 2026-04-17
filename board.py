@@ -108,7 +108,7 @@ def get_tile_descriptions() -> Generator[str]:
             yield description
 
 
-def print_board_and_status(board: dict, character: dict):
+def print_board(board: dict, character: dict):
     """
     Print the board and character status to the screen.
 
