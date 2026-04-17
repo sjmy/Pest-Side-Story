@@ -26,10 +26,10 @@ sjmy
 | Mutable data structure             | `characters_and_items.py` line 88: `return {"Name": "Aphid", "HP": 1, "Max HP": 1, "Attack": 0}` |
 | Exceptions, exception handling     | `character.py` line 82: `raise ValueError("Parameter character missing key 'XP'.")`              |
 | List/dictionary comprehension      | `characters_and_items.py` line 281: `raise ValueError("Parameter character missing key 'XP'.")`  |
-| Selection using if-statement       | move_character()                                                                                 |
-| Repetition using for or while loop | get_direction()                                                                                  |
-| Membership operator                | attack_target()                                                                                  |
-| Range function                     | make_board()                                                                                     |
-| Function annotations               | make_board()                                                                                     |
-| Itertools function                 | throw_diatomaceous_earth(), print_status(), get_trivia()                                         |
-| Random module                      | aphids()                                                                                         |
+| Selection using if-statement       | `character.py` line 168: `if direction == "North"`                                               |
+| Repetition using for or while loop | `game.py` line 33: `while True:`                                                                 |
+| Membership operator                | `game.py` line 144: `if target["Name"] in ["Garden Shears", "Diatomaceous Earth"]:`              |
+| Range function                     | `board.py` line 145: `for row in range(rows):`                                                   |
+| Function annotations               | `creatures_and_tems.py` line 37: `def there_are_beneficial_insects() -> bool:`                   |
+| Itertools function                 | `text.py` line 224: `yield trivia_question`                                                      |
+| Random module                      | `creatures_and_items.py` line 22: `return random.randint(1, 3) == 1`                             |
