@@ -55,6 +55,10 @@ def there_are_items(character: dict) -> bool:
     :param character: a dictionary with key 'Items' set to a list
     :postcondition: ensure that an item is encountered 66% of the time if the character has fewer than two items
     :return: whether an item has been encountered, as a boolean
+
+    >>> test_character = {"Items": ["Garden Shears", "Diatomaceous Earth"]}
+    >>> there_are_items(test_character)
+    False
     """
     character_items = character["Items"]
 
@@ -76,6 +80,10 @@ def make_aphid() -> dict:
                     key 'Attack' set to 0
     :return: a dictionary with key 'Name' set to 'Aphid', key 'HP' set to 1, key 'Max HP' set to 1, and
              key 'Attack' set to 0
+
+    >>> test_aphid = make_aphid()
+    >>> test_aphid
+    {'Name': 'Aphid', 'HP': 1, 'Max HP': 1, 'Attack': 0}
     """
     return {"Name": "Aphid", "HP": 1, "Max HP": 1, "Attack": 0}
 
@@ -170,7 +178,7 @@ def make_ant_queen(rows: int, columns: int) -> dict:
     >>> test_queen["X-coordinate"]
     9
 
-    >>> 0 <= test_queen["Y-coordinate"] < test_columns - 1
+    >>> 0 <= test_queen["Y-coordinate"] < test_columns
     True
     """
     row = rows - 1
