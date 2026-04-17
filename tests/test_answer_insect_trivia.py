@@ -166,8 +166,8 @@ class TestAnswerInsectTrivia(TestCase):
             "blue": "",
         }
         mock_get_choice.return_value = "Tennessee"
-        character = {"Name": "Sam"}
-        insect = {"Name": "Lacewing"}
+        character = {"Name": "Sam", "XP": 0}
+        insect = {"Name": "Lacewing", "Attack": 4}
         trivia_question = {
             "Question": '"What state was Dolly Parton born in?"',
             "Answer": "Tennessee",
@@ -232,8 +232,8 @@ class TestAnswerInsectTrivia(TestCase):
             "blue": "",
         }
         mock_get_choice.return_value = "52"
-        character = {"Name": "Monty"}
-        insect = {"Name": "Ladybug"}
+        character = {"Name": "Monty", "XP": 0}
+        insect = {"Name": "Ladybug", "Attack": 2}
         trivia_question = {
             "Question": '"How old was Cher when she released her 1998 hit Believe?"',
             "Answer": "52",
@@ -290,8 +290,8 @@ class TestAnswerInsectTrivia(TestCase):
             "blue": "",
         }
         mock_get_choice.return_value = "Correct"
-        character = {"Name": "Monty"}
-        insect = {"Name": "Ladybug"}
+        character = {"Name": "Monty", "XP": 0}
+        insect = {"Name": "Ladybug", "Attack": 2}
         trivia_question = {
             "Question": '"What is the answer?"',
             "Answer": "Correct",
