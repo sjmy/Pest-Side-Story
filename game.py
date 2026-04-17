@@ -8,7 +8,7 @@ with a cat. If the character loses the guessing game, they lose 1 HP.
 """
 
 from colours import ansi_colours
-from board import make_board, print_board, describe_current_location, validate_move, get_tile_descriptions
+from board import make_board, print_board_and_status, describe_current_location, validate_move, get_tile_descriptions
 from character import (make_character, print_status, move_character, character_has_levelled, level_up_character,
                        is_alive, get_character_name, remove_item, add_beneficial_insect, remove_beneficial_insect,
                        insect_spot_available)
@@ -295,7 +295,7 @@ def game():
     describe_current_location(board, character)
 
     while is_alive(character) and not ant_queen_found:
-        print_board(board, character)
+        print_board_and_status(board, character)
         print_status(character)
         directions_menu = get_directions_menu()
         print_directions_menu(directions_menu)

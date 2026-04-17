@@ -6,6 +6,7 @@ Character module containing all functions related to the character.
 """
 
 import random
+from collections.abc import Generator
 from colours import ansi_colours
 
 
@@ -36,7 +37,7 @@ def make_character(name: str) -> dict:
             "XP": 0, "Attack": 1, "Items": [], "Beneficial Insects": []}
 
 
-def print_status(character: dict):
+def print_status(character: dict) -> Generator:
     """
 
     :param character:

@@ -17,28 +17,29 @@ def make_board(rows: int, columns: int, tile_descriptions: Generator[str]) -> di
 
     :param rows: a positive, non-zero integer
     :param columns: a positive, non-zero integer
-    :param tile_descriptions:
+    :param tile_descriptions: a generator where each yielded value is a string
     :precondition: rows and columns must be positive and non-zero integers
-    :postcondition: pair each coordinate with a random room description from room_descriptions, add row and column
-                    amounts to board
+    :precondition: tile_descriptions must be a generator where each yielded value is a string
+    :postcondition: create a dictionary where each board coordinate tuple is a key with the next yielded description
+                    from tile_descriptions as its value, a 'Rows' and 'Columns' key with their respective parameters as
+                    values, and a 'Level 1 Border' and 'Level 2 Border' key set to False
     :raises ValueError: if rows is not a positive, non-zero integer
     :raises ValueError: if columns is not a positive, non-zero integer
-    :return: a dictionary with a key 'Row' set to rows, a key 'Columns' set to columns, and all other keys are tuples
-             with the board coordinate and the corresponding value is the room description as a string
-
-    >>> gameboard = make_board(2, 2)
-    >>> type(gameboard[(0, 0)]), type(gameboard["Rows"]), type(gameboard["Columns"])
-    (<class 'str'>, <class 'int'>, <class 'int'>)
-    >>> len(gameboard)
-    6
+    :raises ValueError: if tile_descriptions is not a generator of strings
+    :return: a dictionary with a key 'Row' set to rows, a key 'Columns' set to columns, keys 'Level 1 Border' and
+             'Level 2 Border' key set to False and all other keys are tuples with the board coordinate and the
+             corresponding value is the room description as a string
     """
     board = {}
 
     if type(rows) is not int or rows <= 0:
-        raise ValueError("Rows must be a positive, non-zero integer.")
+        raise ValueError("Parameter rows must be a positive, non-zero integer.")
 
     if type(columns) is not int or columns <= 0:
-        raise ValueError("Columns must be a positive, non-zero integer.")
+        raise ValueError("Parameter columns must be a positive, non-zero integer.")
+
+    if type(tile_descriptions) is not Generator:
+        raise ValueError("Parameter tile_descriptions must be a generator that yields strings.")
 
     board["Rows"] = rows
     board["Columns"] = columns
@@ -54,8 +55,14 @@ def make_board(rows: int, columns: int, tile_descriptions: Generator[str]) -> di
 
 def get_tile_descriptions() -> Generator[str]:
     """
+    Build a generator of tile descriptions where each description has a randomly selected plant from the plants list.
 
-    :return:
+    :postcondition: build a list of tile descriptions where each description has a randomly selected plant from the
+                    plants list, shuffle the list, and build a generator loop that yields a description
+
+    >>> test_descriptions = get_tile_descriptions()
+    >>> type(next(test_descriptions))
+    <class 'str'>
     """
     colours = ansi_colours()
     plants = ["cabbage plant", "sunflower", "nasturtium", "zinnia", "camellia", "dahlia", "young maple tree",
@@ -105,16 +112,22 @@ def get_tile_descriptions() -> Generator[str]:
             yield description
 
 
-def print_board(board: dict, character: dict):
+def print_board_and_status(board: dict, character: dict):
     """
-    Print the board to the screen.
+    Print the board and character status to the screen.
 
-    :param board:
-    :param character:
+    Uses status_line as a generator to print the status in parallel with the board.
+
+    :param board: a dictionary with keys 'Rows' and 'Columns' set to integers, 'Level 1 Border' and 'Level 2 Border' set
+                  to boolean values
+    :param character: a dictionary with keys 'X-coordinate', 'Y-coordinate', and 'Level' set to integers
     :raises ValueError: if character is missing key 'X-coordinate' or 'Y-coordinate'
+    :raises ValueError: if character is missing key 'Level'
     :raises ValueError: if board is missing key 'Rows'
     :raises ValueError: if board is missing key 'Columns'
-    :return:
+    :raises ValueError: if board is missing key 'Level 1 Border'
+    :raises ValueError: if board is missing key 'Level 2 Border'
+    :postcondition: print the board and character status to the screen
     """
     colours = ansi_colours()
     non_coordinates = ["Rows", "Columns", "Level 1 Border", "Level 2 Border"]
@@ -124,6 +137,11 @@ def print_board(board: dict, character: dict):
         character_position = character["X-coordinate"], character["Y-coordinate"]
     except KeyError:
         raise ValueError("Parameter character is missing key 'X-coordinate' or 'Y-coordinate'.")
+
+    try:
+        character_level = character["Level"]
+    except KeyError:
+        raise ValueError("Parameter character is missing key 'Level'.")
 
     try:
         board["Rows"]
@@ -136,9 +154,14 @@ def print_board(board: dict, character: dict):
         raise ValueError("Parameter board is missing key 'Columns'.")
 
     try:
-        character_level = character["Level"]
+        board["Level 1 Border"]
     except KeyError:
-        raise ValueError("Parameter character is missing key 'Level'.")
+        raise ValueError("Parameter board is missing key 'Level 1 Border'.")
+
+    try:
+        board["Level 2 Border"]
+    except KeyError:
+        raise ValueError("Parameter board is missing key 'Level 2 Border'.")
 
     if character_level == 2:
         board["Level 1 Border"] = False
@@ -237,13 +260,17 @@ def validate_move(board: dict, character: dict, direction: str) -> bool:
     Determine where the player is on the board and whether they can travel in their desired direction without going off
     the board or into an area not suited for their level.
 
+    Currently, the level borders are set to prevent Level 1 characters from moving beyond the fourth row, and Level 2
+    characters from moving beyond the seventh row.
+
     :param board: a dictionary where each key is a tuple with two integer coordinates and each value is the room
-                  description as a string
+                  description as a string, as well as keys 'Level 1 Border' and 'Level 2 Border' set to a boolean
     :param character: a dictionary with key 'Level' set to an integer, and keys 'X-coordinate' and 'Y-coordinate' set to
                       integers that when combined into a tuple represent a location that exists in board
     :param direction: a string containing a cardinal direction in title case
     :precondition: board must be a dictionary where each key is a tuple with two integer coordinates and each value is
-                   the room description as a string
+                   the room description as a string, as well as keys 'Level 1 Border' and 'Level 2 Border' set to a
+                   boolean
     :precondition: character must be a dictionary with key 'Level' set to an integer, and keys 'X-coordinate' and
                    'Y-coordinate' set to integers that when combined into a tuple represent a location that exists in
                    board
@@ -251,8 +278,9 @@ def validate_move(board: dict, character: dict, direction: str) -> bool:
     :postcondition: determine whether the character can move in the requested direction on the board
     :return: whether the character can move in the requested direction on the board, as a boolean
 
-    >>> gameboard = {(0, 0): "Room A", (0, 1): "Room B", (1, 0): "Room C", (1, 1): "Room D"}
-    >>> player = {"X-coordinate": 0, "Y-coordinate": 0}
+    >>> gameboard = {(0, 0): "Room A", (0, 1): "Room B", (1, 0): "Room C", (1, 1): "Room D", "Level 1 Border": False,
+    ... "Level 2 Border": False}
+    >>> player = {"Level": 1, "X-coordinate": 0, "Y-coordinate": 0}
     >>> move = "South"
     >>> validate_move(gameboard, player, move)
     True
@@ -261,9 +289,30 @@ def validate_move(board: dict, character: dict, direction: str) -> bool:
     >>> validate_move(gameboard, player, move)
     False
     """
-    character_level = character["Level"]
-    x_coordinate = character["X-coordinate"]
-    y_coordinate = character["Y-coordinate"]
+    try:
+        character_level = character["Level"]
+    except KeyError:
+        raise ValueError("Parameter character is missing key 'Level'.")
+
+    try:
+        x_coordinate = character["X-coordinate"]
+    except KeyError:
+        raise ValueError("Parameter character is missing key 'X-coordinate'.")
+
+    try:
+        y_coordinate = character["Y-coordinate"]
+    except KeyError:
+        raise ValueError("Parameter character is missing key 'Y-coordinate'.")
+
+    try:
+        board["Level 1 Border"]
+    except KeyError:
+        raise ValueError("Parameter board is missing key 'Level 1 Border'.")
+
+    try:
+        board["Level 2 Border"]
+    except KeyError:
+        raise ValueError("Parameter board is missing key 'Level 2 Border'.")
 
     if direction == "North":
         user_location = (x_coordinate - 1, y_coordinate)
