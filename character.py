@@ -39,16 +39,20 @@ def make_character(name: str) -> dict:
 
 def print_status(character: dict) -> Generator:
     """
+    Print character status one line at a time via a generator
 
-    :param character:
-    :raises ValueError:
-    :raises ValueError:
-    :raises ValueError:
-    :raises ValueError:
-    :raises ValueError:
-    :raises ValueError:
-    :raises ValueError:
-    :return:
+    :param character: a dictionary with key 'Name', 'Level', 'HP', 'Max HP', 'XP', 'Items', and 'Beneficial Insects'
+    :precondition: character must be a dictionary with key 'Name', 'Level', 'HP', 'Max HP', 'XP', 'Items', and
+                   'Beneficial Insects'
+    :postcondition: create a generator that prints status information one line at a time
+    :raises ValueError: if character is missing key 'Name'
+    :raises ValueError: if character is missing key 'Level'
+    :raises ValueError: if character is missing key 'HP'
+    :raises ValueError: if character is missing key 'Max HP'
+    :raises ValueError: if character is missing key 'XP'
+    :raises ValueError: if character is missing key 'Items'
+    :raises ValueError: if character is missing key 'Beneficial Insects'
+    :return: a generator that prints status information one line at a time
     """
     colours = ansi_colours()
 
@@ -207,17 +211,11 @@ def character_has_levelled(character: dict) -> bool:
 
 def level_up_character(character: dict):
     """
-    Increase the character level by one.
+    Increase the character level by 1 and Max HP by 5, and set character HP to the character's new Max HP.
 
-    :param character: a dictionary containing the key 'Level' set to an integer
-    :precondition: character must be a dictionary containing the key 'Level' set to an integer
-    :postcondition: increase character level by one
-
-    >>> player = {"Name": "Monty", "Level": 1}
-    >>> level_up_character(player)
-    Level up! You are now level 2!
-    >>> player["Level"]
-    2
+    :param character: a dictionary containing the keys 'Level', 'HP', and 'Max HP' set to an integer
+    :precondition: character must be a dictionary containing the keys 'Level', 'HP', and 'Max HP' set to an integer
+    :postcondition: increase character 'Level' by 1 and 'Max HP' by 5, and set 'HP' to the character's new 'Max HP'
     """
     colours = ansi_colours()
     character["Level"] += 1
@@ -271,8 +269,10 @@ def is_alive(character: dict) -> bool:
 
 def get_character_name() -> str:
     """
+    Get input for the character's name and make sure it is not empty.
 
-    :return:
+    :postcondition: get the character's name and make sure it is not empty
+    :return: the character's name, as a string
     """
     colours = ansi_colours()
 
@@ -288,11 +288,20 @@ def remove_item(character: dict, item: dict):
     """
     Remove item from character's 'Items' list.
 
-    :param character: a dictionary with key 'Items' set to a list
+    :param character: a dictionary with key 'Items' set to a list, and a key 'Name'
     :param item: a dictionary with key 'Name' set to either 'Garden Shears' or 'Diatomaceous Earth'
-    :precondition: character must be a dictionary with key 'Items' set to a list
+    :precondition: character must be a dictionary with key 'Items' set to a list, and a key 'Name'
     :precondition: item must be a dictionary with key 'Name' set to either 'Garden Shears' or 'Diatomaceous Earth'
     :postcondition: remove item from the character's 'Items' list, if it exists
+
+    >>> test_character = {"Name": "Monty", "Items": [{"Name": "Garden Shears"}]}
+    >>> test_item = {"Name": "Garden Shears"}
+    >>> test_character["Items"]
+    [{'Name': 'Garden Shears'}]
+
+    >>> remove_item(test_character, test_item)
+    >>> test_character["Items"]
+    []
     """
     try:
         character["Items"].remove(item)
@@ -305,10 +314,18 @@ def insect_spot_available(character: dict) -> bool:
     Check if character has fewer beneficial insects than their current level.
 
     :param character: a dictionary with key 'Beneficial Insects' set to a dict and key 'Level' set to an integer
-    :precondition: character must be a dictionary with key 'Beneficial Insects' set to a dictionary and key 'Level' set
+    :precondition: character must be a dictionary with key 'Beneficial Insects' set to a list and key 'Level' set
                    to an integer
     :postcondition: determine if the character has fewer beneficial insects than their current level
     :return: whether the character has fewer beneficial insects than their current level, as a boolean
+
+    >>> test_character = {"Level": 2, "Beneficial Insects": [{"Name": "Ladybug"}]}
+    >>> insect_spot_available(test_character)
+    True
+
+    >>> test_character = {"Level": 2, "Beneficial Insects": [{"Name": "Ladybug"}, {"Name": "Hoverfly"}]}
+    >>> insect_spot_available(test_character)
+    False
     """
     return len(character["Beneficial Insects"]) < character["Level"]
 
@@ -322,6 +339,12 @@ def add_beneficial_insect(character: dict, insect: dict):
     :precondition: character must be a dictionary with key 'Beneficial Insects' set to a list
     :precondition: insect must be a dictionary
     :postcondition: add insect to the character's 'Beneficial Insects' list
+
+    >>> test_character = {"Beneficial Insects": []}
+    >>> test_insect = {"Name": "Ladybug"}
+    >>> add_beneficial_insect(test_character, test_insect)
+    >>> test_character["Beneficial Insects"]
+    [{'Name': 'Ladybug'}]
     """
     character["Beneficial Insects"].append(insect)
 
@@ -331,10 +354,17 @@ def remove_beneficial_insect(character: dict, dead_insect: dict):
     Remove the dead beneficial insect from a character's 'Beneficial Insects' list.
 
     :param character: a dictionary with key 'Beneficial Insects' set to a list
-    :param dead_insect: a dictionary
+    :param dead_insect: a dictionary with key 'Name' set to a string and key 'HP' set to an integer
     :precondition: character must be a dictionary with key 'Beneficial Insects' set to a list
-    :precondition: dead_insect must be a dictionary
-    :postcondition: remove dead_insect from the character's 'Beneficial Insects' list
+    :precondition: dead_insect must be a dictionary with key 'Name' set to a string and key 'HP' set to an integer
+    :postcondition: remove dead_insect from the character's 'Beneficial Insects' list if the insect's 'Name' matches and
+                    the insect has fewer than 1 HP
+
+    >>> test_character = {"Beneficial Insects": [{"Name": "Ladybug", "HP": 0}]}
+    >>> test_insect = {"Name": "Ladybug", "HP": 0}
+    >>> remove_beneficial_insect(test_character, test_insect)
+    >>> test_character["Beneficial Insects"]
+    []
     """
     for insect in character["Beneficial Insects"]:
         if insect["Name"] == dead_insect["Name"] and dead_insect["HP"] < 1:
