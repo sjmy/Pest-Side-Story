@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from game import throw_diatomaceous_earth
+from creatures_and_items import throw_diatomaceous_earth
 
 
 class TestThrowDiatomaceousEarth(TestCase):
