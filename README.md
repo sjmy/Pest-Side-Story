@@ -20,16 +20,16 @@ sjmy
 
 ## REQUIRED ELEMENTS:
 
-| Required Element                   | File, Line Number                                        |
-|------------------------------------|----------------------------------------------------------|
-| Immutable data structure           | make_board()                                             |
-| Mutable data structure             | make_character()                                         |
-| Exceptions, exception handling     | print_status(), print_board()                            |
-| List/dictionary comprehension      | choose_target(), get_item()                              |
-| Selection using if-statement       | move_character()                                         |
-| Repetition using for or while loop | get_direction()                                          |
-| Membership operator                | attack_target()                                          |
-| Range function                     | make_board()                                             |
-| Function annotations               | make_board()                                             |
-| Itertools function                 | throw_diatomaceous_earth(), print_status(), get_trivia() |
-| Random module                      | aphids()                                                 |
+| Required Element                   | File, Line Number                                                  |
+|------------------------------------|--------------------------------------------------------------------|
+| Immutable data structure           | `board.py` line 47: ` board[(row, col)] = next(tile_descriptions)` |
+| Mutable data structure             | make_character()                                                   |
+| Exceptions, exception handling     | print_status(), print_board()                                      |
+| List/dictionary comprehension      | choose_target(), get_item()                                        |
+| Selection using if-statement       | move_character()                                                   |
+| Repetition using for or while loop | get_direction()                                                    |
+| Membership operator                | attack_target()                                                    |
+| Range function                     | make_board()                                                       |
+| Function annotations               | make_board()                                                       |
+| Itertools function                 | throw_diatomaceous_earth(), print_status(), get_trivia()           |
+| Random module                      | aphids()                                                           |
