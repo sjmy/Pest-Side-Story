@@ -24,8 +24,8 @@ sjmy
 |------------------------------------|--------------------------------------------------------------------------------------------------|
 | Immutable data structure           | `board.py` line 47: `board[(row, col)] = next(tile_descriptions)`                                |
 | Mutable data structure             | `characters_and_items.py` line 88: `return {"Name": "Aphid", "HP": 1, "Max HP": 1, "Attack": 0}` |
-| Exceptions, exception handling     | print_status(), print_board()                                                                    |
-| List/dictionary comprehension      | choose_target(), get_item()                                                                      |
+| Exceptions, exception handling     | `character.py` line 82: `raise ValueError("Parameter character missing key 'XP'.")`              |
+| List/dictionary comprehension      | `characters_and_items.py` line 281: `raise ValueError("Parameter character missing key 'XP'.")`  |
 | Selection using if-statement       | move_character()                                                                                 |
 | Repetition using for or while loop | get_direction()                                                                                  |
 | Membership operator                | attack_target()                                                                                  |
